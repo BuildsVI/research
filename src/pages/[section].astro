@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PaperCard from '../components/PaperCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SECTIONS } from '../data/sections';
+import { papers, projects } from '../data/queries';
+export function getStaticPaths(){ return SECTIONS.map(s => ({ params: { section: s.id }, props: { s } })); }
+const { s } = Astro.props;
+const P = (await papers()).filter(p=>p.data.section===s.id);
+const B = (await projects()).filter(p=>p.data.section===s.id);
+---
+<Base title={s.name} description={s.blurb} current={s.id}>
+  <div class="wrap">
+    <div class="page-head"><div class="eyebrow">Research area</div><h1>{s.name}</h1><p class="lede">{s.blurb}</p></div>
+    {P.length>0 && <section class="block"><div class="block-head"><h2>Papers & notes</h2></div><div class="grid">{P.map(p=><PaperCard p={p}/>)}</div></section>}
+    {B.length>0 && <section class="block"><div class="block-head"><h2>Builds</h2></div><div class="grid">{B.map(p=><ProjectCard p={p}/>)}</div></section>}
+    {P.length+B.length===0 && <p class="lede" style="padding-bottom:60px">New work in this area is on the way.</p>}
+  </div>
+</Base>

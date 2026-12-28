@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PaperCard from '../components/PaperCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SECTIONS } from '../data/sections';
+import { SITE } from '../data/site';
+import { papers, projects } from '../data/queries';
+const P = await papers(); const B = await projects();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const count = (id:string) => P.filter(p=>p.data.section===id).length + B.filter(b=>b.data.section===id).length;
+const contracts = B.reduce((n,b)=> n + b.data.contracts.length, 0);
+---
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Research by Javier Iri</h1>
+      <p class="lede">{SITE.description}</p>
+      <div class="stats">
+        <div><strong>{P.length}</strong>papers & notes</div>
+        <div><strong>{B.length}</strong>protocols & apps</div>
+        {contracts>0 && <div><strong>{contracts}</strong>smart contracts documented</div>}
+        <div><strong>{SECTIONS.length}</strong>research areas</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>Research areas</h2></div>
+      <div class="sections">
+        {SECTIONS.map(s => <a href={`${base}/${s.id}/`}><b>{s.name}</b><span>{s.blurb}</span><em>{count(s.id)} {count(s.id)===1?'publication':'publications'} →</em></a>)}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>Latest research</h2><a href={`${base}/papers/`}>All papers →</a></div>
+      <div class="grid">{P.slice(0,6).map(p => <PaperCard p={p} />)}</div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>Builds</h2><a href={`${base}/builds/`}>All builds →</a></div>
+      <div class="grid">{B.slice(0,6).map(p => <ProjectCard p={p} />)}</div>
+    </section>
+  </div>
+</Base>

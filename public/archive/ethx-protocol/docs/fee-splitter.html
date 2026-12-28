@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fee splitter · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html" class="active">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">FeeSplitter</span>
+          <h1>One contract. One ratio. No owner.</h1>
+          <p class="lead">The FeeSplitter is the routing layer between the protocol&rsquo;s revenue and its three consumers: the ETHX staking distributor, the StrategicReserve, and the protocol&rsquo;s pre-committed operations wallet. It is permissionless, immutable, and atomic.</p>
+
+          <h2>Purpose</h2>
+          <p>Before the FeeSplitter existed, fees accrued in the Treasury and were distributed by a governor transaction. That introduced two problems. There was governance latency between accrual and distribution, and there was the possibility that the governor chose not to distribute at all. The splitter removes both.</p>
+
+          <h2>Design</h2>
+          <p>The contract has no owner. All wiring is fixed at deploy time.</p>
+          <pre><code>constructor(
+  IERC20 _feeAsset,        // WETH
+  IERC20 _secondaryAsset,  // ETHX (forwarded raw to reserve)
+  address _stakingDest,    // ETHXStaking
+  address _opsDest,        // operations wallet (pre-committed, public)
+  address _reserveDest,    // StrategicReserve
+  uint16  _stakingBps,     // share to staking, e.g. 6000 = 60%
+  uint16  _opsBps,         // share to ops, e.g. 1500 = 15%
+  uint256 _minDistribute   // minimum balance to act on
+)</code></pre>
+
+          <p>Constructor invariants enforced on deploy:</p>
+          <ul>
+            <li><code>_feeAsset != address(0)</code></li>
+            <li><code>_stakingDest != address(0)</code></li>
+            <li><code>_opsDest != address(0)</code></li>
+            <li><code>_reserveDest != address(0)</code></li>
+            <li><code>_stakingBps + _opsBps &lt;= 10_000</code> (reserve receives the remainder)</li>
+            <li><code>IRewardsDistributor(_stakingDest).rewardsToken() == _feeAsset</code>, which protects against mis-wiring</li>
+          </ul>
+
+          <p>At mainnet launch the parameters are <code>stakingBps = 6000</code>, <code>opsBps = 1500</code>, reserve = 2500. Every swap on the ETHX/WETH 1% Uniswap V3 pool produces the LP fee that this splitter routes.</p>
+
+          <h2>distribute()</h2>
+          <p>Anyone can call <code>distribute()</code>. The function:</p>
+          <ol>
+            <li>Reads the splitter&rsquo;s current <code>feeAsset</code> balance.</li>
+            <li>Reverts if the balance is below <code>minDistribute</code> (this prevents dust from diluting the staking rewardRate).</li>
+            <li>Computes <code>stakingAmt = balance * stakingBps / 10_000</code>, <code>opsAmt = balance * opsBps / 10_000</code>, and <code>reserveAmt = balance - stakingAmt - opsAmt</code> (the remainder so every wei is accounted for).</li>
+            <li>Transfers <code>stakingAmt</code> to the staking distributor and calls <code>notifyRewardAmount(stakingAmt)</code>.</li>
+            <li>Transfers <code>opsAmt</code> to the operations wallet (pure safeTransfer; no notify hook).</li>
+            <li>Transfers <code>reserveAmt</code> to the reserve.</li>
+            <li>Emits <code>Distributed(caller, total, stakingAmt, opsAmt, reserveAmt)</code>.</li>
+          </ol>
+          <p>The function is atomic. If <code>notifyRewardAmount</code> reverts, the whole transaction reverts and the other transfers are rolled back. This prevents a partial state in which fees were sent to one bucket but never delivered to another.</p>
+
+          <h2>forwardSecondaryAsset()</h2>
+          <p>The splitter also exposes a one-shot pathway to forward any <code>secondaryAsset</code> (ETHX) balance to the reserve. This is used if ETHX accidentally arrives at the splitter. It should not by design, but tolerance is cheaper than insurance.</p>
+
+          <h2>What it does not do</h2>
+          <ul>
+            <li>It does not change its split ratio. Ever.</li>
+            <li>It does not change its destinations. Ever.</li>
+            <li>It does not have an emergency drain. Ever.</li>
+            <li>It does not have an owner. At any point.</li>
+          </ul>
+
+          <h2>Surface for auditors</h2>
+          <p>The complete external surface:</p>
+          <pre><code>view  feeAsset() returns (IERC20)
+view  secondaryAsset() returns (IERC20)
+view  stakingDest() returns (address)
+view  opsDest() returns (address)
+view  reserveDest() returns (address)
+view  stakingBps() returns (uint16)
+view  opsBps() returns (uint16)
+view  minDistribute() returns (uint256)
+view  previewDistribute() returns (uint256 bal, uint256 toStaking, uint256 toOps, uint256 toReserve, bool callable)
+write distribute() returns (uint256 toStaking, uint256 toOps, uint256 toReserve)
+write forwardSecondaryAsset() returns (uint256)
+event Distributed(address caller, uint256 total, uint256 toStaking, uint256 toOps, uint256 toReserve)
+event SecondaryForwarded(address caller, uint256 amt)</code></pre>
+
+          <h2>Operational considerations</h2>
+          <p>The splitter relies on someone calling <code>distribute()</code> for fees to reach stakers and the reserve. In practice this is incentivised by the stakers themselves (they want their share notified), by a periodic cron job operated by the team, and by MEV searchers who can bundle <code>distribute()</code> in front of their own staking activity. None of these are required. The contract is callable by any address.</p>
+
+          <blockquote>If a single human can change the split, the split is a story. The split here is code.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

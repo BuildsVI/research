@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { sectionName } from '../../data/sections';
+import { projects } from '../../data/queries';
+import { SITE } from '../../data/site';
+import { Code } from 'astro:components';
+const ALL = import.meta.glob('/src/code/**/*', { query: '?raw', import: 'default', eager: true }) as Record<string,string>;
+export async function getStaticPaths(){ return (await projects()).map(p=>({ params:{ slug:p.id }, props:{ p } })); }
+const { p } = Astro.props; const { Content } = await render(p); const d = p.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const files = Object.entries(ALL).filter(([k]) => k.startsWith(`/src/code/${p.id}/`)).map(([k,v]) => ({ path: k.replace(`/src/code/${p.id}/`, ''), code: v, lines: v.split('\n').length })).sort((a,b)=>a.path.localeCompare(b.path));
+const lang = (f:string) => f.endsWith('.sol') ? 'solidity' : f.endsWith('.py') ? 'python' : f.endsWith('.tsx') ? 'tsx' : 'ts';
+const groups = [...new Set(files.map(f => f.path.split('/').slice(0,-1).join('/') || '.'))];
+const totalLines = files.reduce((n,f)=>n+f.lines,0);
+const gh = (n:string) => SITE.githubUser ? `https://github.com/${SITE.githubUser}/${n}` : '';
+---
+<Base title={d.title} description={d.tagline} current="builds">
+  <div class="wrap">
+    <div class="page-head">
+      <div class="eyebrow">Build · {sectionName(d.section)}</div>
+      <h1>{d.title}</h1><p class="lede">{d.tagline}</p>
+      <div class="btns">{d.repos.filter((r:any)=>gh(r.name)).map((r:any,i:number)=><a class={i===0?"btn primary":"btn"} href={gh(r.name)}>{r.label}</a>)}{d.archive && <a class="btn primary" href={`${base}${d.archive}index.html`} target="_blank" rel="noopener">Explore the interface ↗</a>}{d.demo && <a class="btn" href={d.demo} target="_blank" rel="noopener">Live site ↗</a>}</div>
+      <dl class="facts">
+        {d.chain && <div><dt>Network</dt><dd>{d.chain}</dd></div>}
+        <div><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></div>
+      </dl>
+      {d.contracts.length>0 && <table class="contracts"><thead><tr><th>Contract</th><th>Role</th><th>Address</th></tr></thead><tbody>
+        {d.contracts.map((c:any)=><tr><td><code>{c.name}</code></td><td>{c.role}</td><td>{c.address ? (c.explorer ? <a href={c.explorer}>{c.address.slice(0,6)}…{c.address.slice(-4)}</a> : c.address) : ''}</td></tr>)}
+      </tbody></table>}
+    </div>
+    <article class="prose"><Content /></article>
+    {files.length > 0 && <section>
+      <h2 style="font-size:28px;margin:40px 0 4px">Source code</h2>
+      <p class="lede" style="font-size:16px">{files.length} files, {totalLines.toLocaleString('en-US')} lines. Click a file to read it.</p>
+      {groups.map(g => <div>
+        <div class="code-group">{g}</div>
+        <div class="code-files">{files.filter(f => (f.path.split('/').slice(0,-1).join('/') || '.') === g).map(f => <details>
+          <summary>{f.path.split('/').pop()}<span>{f.lines} lines</span></summary>
+          <Code code={f.code} lang={lang(f.path)} theme="github-dark" />
+        </details>)}</div>
+      </div>)}
+    </section>}
+    <p class="fineprint">Source code is published for portfolio and research purposes. Deployment records, contract addresses and wallet information are intentionally not included.</p>
+  </div>
+</Base>

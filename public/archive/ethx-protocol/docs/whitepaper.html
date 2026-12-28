@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whitepaper · ETHX Protocol</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html" class="active">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">Whitepaper</span>
+          <h1>Two tokens, one honest waterfall.</h1>
+          <p class="lead">ETHX Protocol is a two-tranche credit primitive deployed on Ethereum. A single deposit pool is split into two ERC-20 tokens with different claims, different yields, and different risk. The senior tranche stays par-stable against ETH. The junior tranche absorbs first loss and earns the residual.</p>
+
+          <h2>Motivation</h2>
+          <p>Most on-chain credit lives in one of two boxes. Stablecoins promise stability and quietly carry capital-structure risk. Yield protocols promise yield and quietly carry stability risk. Few products help users tell which is which.</p>
+          <p>ETHX Protocol inverts the default. Instead of hiding the tranche, it exposes the tranche. Two tokens. Two claims. Each one defined in contract code so the depositor can choose with their eyes open. The senior token does one job: hold a fixed ratio against ETH. The junior token does one job: collect what is left after the senior is paid.</p>
+
+          <h2>The MicroStrategy analogy, and where this goes further</h2>
+          <p>MicroStrategy is, in practice, two assets stacked on a balance sheet of bitcoin. The common stock (MSTR) is the equity. It carries all the operational decisions, the dilution risk and the upside of the treasury strategy. The preferred (STRC) is the senior. It trades at a $100 anchor, pays a dividend out of the company&rsquo;s cash flow, and has first claim on the bitcoin pile in a wind-down.</p>
+          <p>This protocol borrows the shape and rebuilds the mechanism. ETH replaces bitcoin as the reserve asset. ETHR replaces STRC as the senior par-stable claim. ETHX replaces MSTR as the equity with the residual cash flow. The waterfall that goes from operations to preferred dividend to common equity is rewritten as a fee splitter that goes from protocol revenue to senior vault to junior staker.</p>
+          <p>The on-chain version is stricter than the corporate one. STRC&rsquo;s $100 anchor is held by manual dividend adjustments that the issuer can revise. ETHR&rsquo;s 0.01 ETH par is held by mechanical arbitrage: anyone can mint a new ETHR for 0.01 ETH and anyone can redeem one for 0.01 ETH minus the redeem fee. There is no committee. The arbitrage window is open to every wallet on Ethereum every block.</p>
+
+          <h2>Architecture</h2>
+          <p>The system is five core contracts and two periphery contracts.</p>
+          <ul>
+            <li><strong>ETHR</strong> is the senior token. Mint by depositing ETH at a fixed par of 1&nbsp;ETHR to 0.01&nbsp;ETH. Redeemable for ETH on demand, less a small redemption fee.</li>
+            <li><strong>sETHR</strong> is an ERC-4626 vault wrapping ETHR. It receives the senior&rsquo;s share of fees. Withdrawals are gated by a cooldown so incoming yield is not front-run.</li>
+            <li><strong>ETHX</strong> is the junior token. Fixed initial supply, minted at launch, ownership renounced once configuration is final.</li>
+            <li><strong>ETHXStaking</strong> is a Synthetix-style rewards distributor for ETHX. WETH is streamed linearly over a configurable duration.</li>
+            <li><strong>LiquidityManager</strong> is the front door for ETHX. It accepts ETH, swaps into ETHX through an on-chain pool, and stakes the output in a single transaction. It also custodies the protocol&rsquo;s LP. Ownership is renounced once setup is complete.</li>
+            <li><strong>FeeSplitter</strong> (periphery) receives WETH fees and routes them by an immutable ratio to the staking distributor and the strategic reserve.</li>
+            <li><strong>StrategicReserve</strong> (periphery) is a time-locked treasury. Movements out of the reserve are queued, delayed, capped per action, and revertible by the governor before execution.</li>
+          </ul>
+
+          <h4>Planned reserve upgrade (v1.1)</h4>
+          <p>A v1.1 of <code>StrategicReserve</code> is under independent review at the time of writing. The upgrade modifies three things, all of which are disclosed here before launch so that depositors evaluate the protocol with full visibility into the planned post-launch state.</p>
+          <ul>
+            <li><strong>Execution delay</strong> is reduced from 48 hours to 24 hours.</li>
+            <li><strong>Per-action cap</strong> is increased from 10% to 35% of the reserve balance.</li>
+            <li><strong>Sunset clause</strong> is added. A new <code>ActivityRegistry</code> contract records timestamps of protocol activity (any call into <code>FeeSplitter.distribute</code>, the user-facing mint/redeem entry points, or <code>ETHXStaking</code>). If the registry records zero activity for 30 consecutive days, the governor may transition the reserve to a sunset state by calling <code>triggerSunset()</code> and then sweep the reserve to a pre-disclosed destination address. The destination is immutable at deployment. Until sunset is triggered, the reserve continues to function under the standard queue/execute model.</li>
+          </ul>
+          <p>The sunset destination at deployment will be the governor's EOA, <code>0x0000000000000000000000000000000000000000</code>. The rationale is that if the protocol records no on-chain activity for a full month, the most useful disposition of the reserve is back to the operator for off-chain redistribution to remaining stakeholders, manual wind-down, or migration to a successor product. A 30-day inactivity precondition is a conservative threshold for crypto, where active protocols see continuous heartbeat traffic even during the slowest weeks of a bear cycle. Holders who want to monitor the inactivity counter can read <code>registry.inactivityDuration()</code> at any time.</p>
+          <p>The v1.1 deployment will not happen until the implementation has been independently reviewed. The migration from the v1.0 reserve to v1.1 will be executed through the v1.0 reserve's existing 48-hour queue with 10% cap, meaning the transition itself is visible to holders over approximately twenty days of sequential, observable proposals. Full specification: <code>docs/ADDENDUM-RESERVE-v1.1.md</code>.</p>
+
+          <h2>Token mechanics</h2>
+          <h3>ETHR, senior par-stable</h3>
+          <p>ETHR is minted by sending ETH into the protocol. The mint function looks like this.</p>
+          <pre><code>function mint(uint256 ethIn) external payable returns (uint256 ethrOut);</code></pre>
+          <p>The mint enforces <code>msg.value == ethIn</code>, computes <code>ethrOut = ethIn * 100 - fee</code>, and credits ETHR to the sender. Redeem is the mirror: burn ETHR, receive ETH less the redeem fee. Both fees are bounded and changeable only by governance through a timelock.</p>
+          <p>ETHR carries a property the protocol calls par-stability. Every ETHR is redeemable against the contract at a fixed ratio to ETH, on demand. Par is not the same as peg. Secondary market price can drift, but the protocol always quotes par on the redeem path.</p>
+
+          <h4>Why par is 0.01 ETH and not 1 ETH</h4>
+          <p>The choice is deliberate. A 100-to-1 ratio gives ETHR a unit that behaves like a small denomination of ether. At ETH near four-figure prices, one ETHR sits in a price band that humans price intuitively, the way preferred stock sits at $100 rather than at the equity&rsquo;s thousand-dollar mark. The smaller unit also reduces psychological resistance to early mints: a depositor can mint hundreds of ETHR with a single ETH and the position table looks substantive at any size.</p>
+          <p>A 1-to-1 ratio was rejected for two reasons. First, it would make ETHR visually indistinguishable from WETH, with which it would be routinely confused in wallet UIs and aggregators. Second, the 100-to-1 ratio gives the protocol clean integer math for fee accounting: a 5 bps redeem fee on 100 ETHR is exactly 0.0005 ETH, a number with no precision loss in 18-decimal storage.</p>
+
+          <h4>How the par holds</h4>
+          <p>ETHR holds par through a four-way arbitrage that any market participant can run.</p>
+          <ol>
+            <li>If ETHR trades below par on a secondary venue, anyone can buy ETHR at the discount and redeem it at the protocol for 0.01 ETH minus the redeem fee, banking the spread.</li>
+            <li>If ETHR trades above par, anyone can mint fresh ETHR at the protocol for 0.01 ETH plus the mint fee and sell it at the premium, banking that spread.</li>
+            <li>Both paths are open every block, to every address, with no whitelist and no oracle.</li>
+            <li>The size of the arbitrage spread is bounded above by the round-trip protocol fee. If the fee is 10 bps, ETHR is pinned to par within a ±10 bps band before arbitrage profit is worth the gas.</li>
+          </ol>
+          <p>STRC&rsquo;s anchor relies on the issuer raising or lowering the preferred dividend to keep the price near $100. ETHR&rsquo;s anchor relies on mechanical action by anonymous arbitrageurs and contract-enforced quoting. The first is a policy. The second is a market structure.</p>
+
+          <h3>sETHR, the senior vault</h3>
+          <p>sETHR is a standard ERC-4626 vault whose underlying asset is ETHR. It accrues yield by receiving WETH from the FeeSplitter, which is then converted to ETHR for the vault. Withdrawals are gated by a cooldown set by governance.</p>
+
+          <h3>ETHX, junior equity</h3>
+          <p>ETHX is a fixed-supply ERC-20 issued at deploy. Its market value is determined by the protocol&rsquo;s residual cash flow. Holders can stake ETHX in the staking distributor to receive a pro-rata share of incoming WETH fees.</p>
+          <p>The protocol does not promise any specific yield to ETHX. Yield is whatever is left after the senior tranche is paid. In a drawdown it can be zero, or worse, negative.</p>
+
+          <h4>What ETHX gives the holder beyond a pro-rata stream</h4>
+          <p>Staked ETHX is read by every part of the protocol that prices a discretionary action against a user. Three concrete utilities are exposed at launch.</p>
+          <ul>
+            <li><strong>Fee discount tiers on ETHR mint and redeem.</strong> A user&rsquo;s effective mint and redeem fee is a function of their staked ETHX balance. The tier table proposed at launch is 0 ETHX staked: 0% discount; 1,000 ETHX: 25%; 5,000 ETHX: 50%; 25,000 ETHX: 75%. The fee floor is 1 bp regardless of tier. This puts a measurable basis-point value on the equity tranche for any user who routinely moves between ETH and the senior tranche.</li>
+            <li><strong>Pro-rata WETH stream from the splitter.</strong> The Synthetix-style distributor pays stakers continuously, block by block. Effective APR is shown on the staking panel.</li>
+            <li><strong>Signal weight in governance queue.</strong> Treasury and StrategicReserve queued actions emit events that downstream tools can weight by ETHX stake. Stake is the signal; the timelock is the brake.</li>
+            <li><strong>First window on new tranches.</strong> When the protocol ships a new senior product or a new yield strategy slot, ETHX stakers get a window of first access before public open. The mechanism is enforced at the contract level by a stake snapshot.</li>
+          </ul>
+
+          <h2>Yield architecture</h2>
+          <p>Yield in this protocol arrives in two layers. The first is a base layer that exists whether or not anyone uses the protocol on a given day. The second is the protocol fee waterfall, which scales with use.</p>
+
+          <h3>Layer one. The Aave base APY.</h3>
+          <p>The senior reserve does not hold idle ETH. It deploys ETH into a single, vetted lending market on a supply-only path. The integration is a thin <code>YieldStrategy</code> module that exposes <code>deposit</code>, <code>withdraw</code>, and <code>accrued</code> methods to the senior contract. The launch configuration uses Aave v3 on Ethereum mainnet with the ETH market as the only target.</p>
+          <ul>
+            <li>The strategy is supply-only. The protocol never borrows from the lending market with depositor ETH.</li>
+            <li>The yield earned on the supplied ETH flows directly into the sETHR vault on a permissionless harvest call. There is no operator skim at this layer.</li>
+            <li>The active strategy address is upgradable only through the standard governance timelock, with a public queue, a delay and a cap, identical to all other discretionary actions.</li>
+            <li>A withdrawal buffer is held outside the strategy at all times so that ETHR redemptions are answered atomically. The buffer ratio is a governance parameter with a hard floor.</li>
+          </ul>
+          <p>The effect is a floor. Even with zero protocol volume, sETHR earns the same supply rate a depositor would earn directly on the lending market. From day one there is no flat zero on the senior tranche.</p>
+
+          <h3>Layer two. The protocol fee waterfall.</h3>
+          <p>Fees enter the protocol in three places.</p>
+          <ol>
+            <li>The mint fee on ETHR.</li>
+            <li>The redeem fee on ETHR.</li>
+            <li>Swap fees inside the LiquidityManager&rsquo;s LP position.</li>
+          </ol>
+          <p>All three accrue as WETH inside the FeeSplitter. A permissionless <code>distribute()</code> call routes the balance:</p>
+          <ul>
+            <li><code>stakingBps / 10_000</code> goes to the ETHX staking distributor as a Synthetix-style reward.</li>
+            <li><code>(10_000 - stakingBps) / 10_000</code> goes to the StrategicReserve, where it stays under governor timelock.</li>
+          </ul>
+          <p>The split ratio is set at deploy time and is immutable. No owner can change it. This is the protocol&rsquo;s core guarantee about how yield reaches each tranche.</p>
+          <p>The two layers stack. sETHR APY = Aave base rate + senior share of fee waterfall, both measured net of the protocol&rsquo;s minimum withdrawal buffer. ETHX staking APR = junior share of the fee waterfall, measured net of any reserve allocation, divided by staked ETHX.</p>
+
+          <h2>Founder economics</h2>
+          <p>The protocol is built and operated by a small team. There is no founder pre-allocation of ETHX supply. The team is funded out of a fixed slice of the protocol&rsquo;s own trading fee revenue. Every team payout is therefore a function of actual user activity, not an allocation taken before users showed up. ETHX itself remains a clean ERC&#8209;20 with no fee-on-transfer behaviour.</p>
+          <ul>
+            <li><strong>Supply allocation.</strong> 0% of the ETHX supply is reserved for the team at genesis. The full circulating supply is available to users from day one.</li>
+            <li><strong>Funding mechanism.</strong> The ETHX/WETH Uniswap V3 pool is deployed at the 1% fee tier. Every swap pays 1% to the LP position, which is held by the protocol&rsquo;s LiquidityManager. The accumulated WETH is routed by an immutable FeeSplitter into three buckets: 60% to ETHXStaking (sETHR yield), 25% to the StrategicReserve (timelocked), and 15% to a public, pre-committed operations wallet.</li>
+            <li><strong>Where the ops slice goes.</strong> The 15% destination is set at deploy and visible on chain. The FeeSplitter has no owner and no setter; it cannot be redirected by anyone, including the team itself. New routing requires deploying a new FeeSplitter and pointing the LiquidityManager at it, which only the LiquidityManager owner can do &mdash; and that ownership is renounced after launch.</li>
+            <li><strong>What the team does not take.</strong> No carry on Aave base yield. No skim on mint or redeem fees. No separate management fee on the StrategicReserve. No founder ETHX dilution event ever.</li>
+            <li><strong>Why this structure.</strong> The team earns when the pool sees volume. The pool sees volume when the protocol works. The interests are aligned by construction, with no governance lever to change it.</li>
+          </ul>
+          <p>If the design later changes &mdash; for example a portion of the ops slice is redirected to extra ETHX staking incentives &mdash; the change requires a new FeeSplitter deployment, which is visible on chain before it can be wired in.</p>
+
+          <h2>Trust model</h2>
+          <p>The protocol is engineered to minimise discretionary power. After launch is complete:</p>
+          <ul>
+            <li>ETHX ownership is renounced. No further mint, no parameter changes.</li>
+            <li>LiquidityManager ownership is renounced once the LP is locked.</li>
+            <li>FeeSplitter has no owner at any point. Its split ratio and destinations are set in the constructor.</li>
+            <li>ETHR, sETHR, ETHXStaking, and StrategicReserve keep a governor, but every action is time-delayed and visible on chain before it executes.</li>
+          </ul>
+
+          <h2>STRC the preferred, ETHX Protocol on chain. A line-by-line.</h2>
+          <p>This table is a reference for readers who already know how MicroStrategy&rsquo;s preferred works and want to see where the on-chain version is stricter, where it is looser, and where it diverges.</p>
+          <table>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>STRC (MicroStrategy preferred)</th>
+                  <th>ETHX Protocol (ETHR + ETHX)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Reserve asset</td><td>Bitcoin held by the issuer</td><td>ETH held in protocol contracts</td></tr>
+                <tr><td>Senior anchor</td><td>$100 par on the preferred</td><td>0.01 ETH par on ETHR</td></tr>
+                <tr><td>Anchor mechanism</td><td>Discretionary dividend adjustment by issuer</td><td>Mechanical mint-and-redeem arbitrage open to any address</td></tr>
+                <tr><td>Senior yield source</td><td>Dividend paid out of corporate cash flow</td><td>Aave base APY plus a fixed senior share of protocol fees</td></tr>
+                <tr><td>Senior redemption</td><td>Indirect, via secondary market</td><td>Direct, against the contract at par, every block</td></tr>
+                <tr><td>Equity instrument</td><td>MSTR common stock</td><td>ETHX, fixed supply, renounced ownership</td></tr>
+                <tr><td>Equity cash flow</td><td>Residual after preferred dividend, paid as common dividend or retained</td><td>Residual fee stream as WETH, paid continuously to stakers</td></tr>
+                <tr><td>First loss</td><td>Common equity</td><td>ETHX</td></tr>
+                <tr><td>Operator surface</td><td>SEC-disclosed corporate actions</td><td>Public on-chain queue with delay, cap and execution window</td></tr>
+                <tr><td>Reading the rules</td><td>Filings and prospectuses</td><td>Verified contracts on Etherscan</td></tr>
+                <tr><td>Founder economics</td><td>Salary, stock comp, options</td><td>0% founder supply, funded by 15% of the 1% Uniswap V3 LP fee paid into a pre-committed ops wallet</td></tr>
+              </tbody>
+            </table>
+
+          <h2>What this whitepaper does not cover</h2>
+          <p>This page is a summary. For implementation specifics see <a href="fee-splitter.html">Fee splitter</a>, <a href="reserve.html">Strategic reserve</a>, and <a href="governance.html">Governance lifecycle</a>. For the risk surface see <a href="risk.html">Risk disclosures</a>.</p>
+
+          <blockquote>Where ETH becomes a stable dollar of ether.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

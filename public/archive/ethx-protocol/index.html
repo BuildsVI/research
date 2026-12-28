@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ETHX Protocol. A par-stable token and an equity token, on Ethereum.</title>
+  <meta name="description" content="ETHX Protocol is a two-token system on Ethereum. ETHR is the par-stable senior token. ETHX is the equity token that earns the residual. Both live entirely on chain." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="overview">
+  <div id="header-root"></div>
+
+  <main>
+    <!-- ============================================================
+         3D Object Kit — SVG sprite library
+         Reusable illustrations: protocol tokens (ETHR, sETHR, ETHX),
+         ETH gem, Aave ghost-mark, coin stack, timelock dial, tranche slab.
+         Same set of materials (gradients, soft drop shadows, white
+         highlights). Referenced via <use href="#ic-..."> in feature cards.
+         ============================================================ -->
+    <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="g-indigo" cx="35%" cy="28%" r="80%">
+          <stop offset="0%"  stop-color="#A6AEF6"/>
+          <stop offset="42%" stop-color="#4250E4"/>
+          <stop offset="100%" stop-color="#1B248C"/>
+        </radialGradient>
+        <radialGradient id="g-indigo-deep" cx="35%" cy="28%" r="80%">
+          <stop offset="0%"  stop-color="#7682EE"/>
+          <stop offset="48%" stop-color="#2A37C0"/>
+          <stop offset="100%" stop-color="#0E1466"/>
+        </radialGradient>
+        <radialGradient id="g-amber" cx="35%" cy="28%" r="80%">
+          <stop offset="0%"  stop-color="#FFD7AA"/>
+          <stop offset="45%" stop-color="#E0913C"/>
+          <stop offset="100%" stop-color="#8C5212"/>
+        </radialGradient>
+        <radialGradient id="g-ink-sphere" cx="35%" cy="28%" r="80%">
+          <stop offset="0%"  stop-color="#4A5475"/>
+          <stop offset="50%" stop-color="#1A2240"/>
+          <stop offset="100%" stop-color="#05081C"/>
+        </radialGradient>
+        <linearGradient id="g-eth-l" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"  stop-color="#8C99C8"/>
+          <stop offset="100%" stop-color="#404D7E"/>
+        </linearGradient>
+        <linearGradient id="g-eth-r" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"  stop-color="#2A335A"/>
+          <stop offset="100%" stop-color="#10162E"/>
+        </linearGradient>
+        <linearGradient id="g-eth-b" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#1F2845"/>
+          <stop offset="100%" stop-color="#070A1E"/>
+        </linearGradient>
+        <radialGradient id="g-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"  stop-color="#0F143C" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#0F143C" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="g-hi" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"  stop-color="#FFFFFF" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="g-slab-indigo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#5664EA"/>
+          <stop offset="100%" stop-color="#1F2AB8"/>
+        </linearGradient>
+        <linearGradient id="g-slab-amber" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#F2A559"/>
+          <stop offset="100%" stop-color="#B6711E"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ETHR — senior coin (indigo sphere with chevron emblem) -->
+      <symbol id="ic-ethr" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="30" ry="5" fill="url(#g-shadow)"/>
+        <circle cx="48" cy="44" r="32" fill="url(#g-indigo)"/>
+        <ellipse cx="38" cy="30" rx="14" ry="8" fill="url(#g-hi)"/>
+        <path d="M30 42 L48 58 L66 42" stroke="white" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M36 34 L48 46 L60 34" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>
+      </symbol>
+
+      <!-- sETHR — staked senior (deep indigo coin with halo ring + chevrons) -->
+      <symbol id="ic-sethr" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="30" ry="5" fill="url(#g-shadow)"/>
+        <circle cx="48" cy="44" r="36" fill="none" stroke="#2A37C0" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.55"/>
+        <circle cx="48" cy="44" r="30" fill="url(#g-indigo-deep)"/>
+        <ellipse cx="38" cy="30" rx="13" ry="7" fill="url(#g-hi)"/>
+        <path d="M30 38 L48 52 L66 38" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 50 L48 64 L66 50" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>
+      </symbol>
+
+      <!-- ETHX — equity coin (amber sphere with chevron emblem) -->
+      <symbol id="ic-ethx" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="30" ry="5" fill="url(#g-shadow)"/>
+        <circle cx="48" cy="44" r="32" fill="url(#g-amber)"/>
+        <ellipse cx="38" cy="30" rx="14" ry="8" fill="url(#g-hi)"/>
+        <path d="M30 42 L48 58 L66 42" stroke="#3D1F00" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85"/>
+        <path d="M36 34 L48 46 L60 34" stroke="#3D1F00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.45"/>
+      </symbol>
+
+      <!-- ETH — octahedron gem (two-tone faceted diamond) -->
+      <symbol id="ic-eth" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="26" ry="4" fill="url(#g-shadow)"/>
+        <!-- top half: 4 facets -->
+        <path d="M48 14 L26 44 L48 36 Z" fill="url(#g-eth-l)"/>
+        <path d="M48 14 L70 44 L48 36 Z" fill="url(#g-eth-r)"/>
+        <path d="M26 44 L48 36 L48 50 Z" fill="#5C6896"/>
+        <path d="M70 44 L48 36 L48 50 Z" fill="#39426F"/>
+        <!-- bottom half: 2 facets -->
+        <path d="M26 48 L48 50 L48 80 Z" fill="url(#g-eth-l)" opacity="0.92"/>
+        <path d="M70 48 L48 50 L48 80 Z" fill="url(#g-eth-r)" opacity="0.92"/>
+        <!-- highlight stripe -->
+        <path d="M48 14 L48 36" stroke="white" stroke-width="1.5" opacity="0.35"/>
+      </symbol>
+
+      <!-- Stack — three stacked coins (fees / WETH multiplier) -->
+      <symbol id="ic-stack" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="30" ry="5" fill="url(#g-shadow)"/>
+        <!-- bottom coin -->
+        <ellipse cx="48" cy="70" rx="28" ry="8" fill="#1B248C"/>
+        <rect x="20" y="62" width="56" height="8" fill="url(#g-indigo)"/>
+        <ellipse cx="48" cy="62" rx="28" ry="8" fill="url(#g-indigo)"/>
+        <!-- middle coin -->
+        <ellipse cx="48" cy="52" rx="26" ry="7" fill="#1B248C"/>
+        <rect x="22" y="46" width="52" height="6" fill="url(#g-indigo)"/>
+        <ellipse cx="48" cy="46" rx="26" ry="7" fill="url(#g-indigo)"/>
+        <!-- top coin -->
+        <ellipse cx="48" cy="36" rx="24" ry="6.5" fill="#1B248C"/>
+        <rect x="24" y="30" width="48" height="6" fill="url(#g-indigo)"/>
+        <ellipse cx="48" cy="30" rx="24" ry="6.5" fill="url(#g-indigo)"/>
+        <ellipse cx="40" cy="27" rx="10" ry="3" fill="url(#g-hi)"/>
+        <path d="M38 28 L48 36 L58 28" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </symbol>
+
+      <!-- Aave — open arch + two dots (per official mark) -->
+      <symbol id="ic-aave" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="30" ry="4" fill="url(#g-shadow)"/>
+        <!-- thick open arch, rounded caps -->
+        <path d="M14 78 A 34 34 0 0 1 82 78"
+              fill="none"
+              stroke="#B7B5FF"
+              stroke-width="15"
+              stroke-linecap="round"/>
+        <!-- two dots beneath the arch -->
+        <circle cx="32" cy="74" r="7" fill="#B7B5FF"/>
+        <circle cx="50" cy="74" r="7" fill="#B7B5FF"/>
+      </symbol>
+
+      <!-- Clock — 3D timelock dial -->
+      <symbol id="ic-clock" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="28" ry="5" fill="url(#g-shadow)"/>
+        <circle cx="48" cy="44" r="32" fill="url(#g-ink-sphere)"/>
+        <circle cx="48" cy="44" r="26" fill="#0B0F26"/>
+        <ellipse cx="40" cy="28" rx="12" ry="6" fill="url(#g-hi)" opacity="0.5"/>
+        <!-- tick marks -->
+        <g stroke="#A6AEF6" stroke-width="2" stroke-linecap="round">
+          <line x1="48" y1="22" x2="48" y2="26"/>
+          <line x1="48" y1="62" x2="48" y2="66"/>
+          <line x1="26" y1="44" x2="30" y2="44"/>
+          <line x1="66" y1="44" x2="70" y2="44"/>
+        </g>
+        <!-- hands -->
+        <line x1="48" y1="44" x2="48" y2="30" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <line x1="48" y1="44" x2="60" y2="46" stroke="#A6AEF6" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="44" r="2.5" fill="white"/>
+      </symbol>
+
+      <!-- Tranche — stacked 3D slabs (capital structure / access tiers) -->
+      <symbol id="ic-tranche" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="32" ry="5" fill="url(#g-shadow)"/>
+        <!-- bottom slab: dark ink (reserve) -->
+        <rect x="16" y="58" width="64" height="14" rx="4" fill="#1A2240"/>
+        <rect x="16" y="58" width="64" height="4" rx="2" fill="url(#g-hi)" opacity="0.45"/>
+        <!-- middle slab: indigo (senior) -->
+        <rect x="16" y="40" width="64" height="14" rx="4" fill="url(#g-slab-indigo)"/>
+        <rect x="16" y="40" width="64" height="4" rx="2" fill="url(#g-hi)" opacity="0.5"/>
+        <!-- top slab: amber (equity), smaller -->
+        <rect x="22" y="22" width="52" height="14" rx="4" fill="url(#g-slab-amber)"/>
+        <rect x="22" y="22" width="52" height="4" rx="2" fill="url(#g-hi)" opacity="0.55"/>
+      </symbol>
+
+      <!-- Yield: WETH fees ascending on a dashed track (Layer two) -->
+      <symbol id="ic-yield-coins" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="32" ry="4" fill="url(#g-shadow)"/>
+        <!-- dashed ascending track -->
+        <path d="M10 70 L30 60 L50 46 L72 30" stroke="#2A37C0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4" fill="none" opacity="0.5"/>
+        <!-- arrow tip -->
+        <path d="M66 30 L72 30 L72 36" stroke="#2A37C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- coin 1 (small) -->
+        <ellipse cx="18" cy="74" rx="9" ry="3" fill="#1B248C"/>
+        <rect x="9" y="68" width="18" height="6" fill="url(#g-indigo)"/>
+        <ellipse cx="18" cy="68" rx="9" ry="3" fill="url(#g-indigo)"/>
+        <!-- coin 2 (mid-left) -->
+        <ellipse cx="36" cy="60" rx="10" ry="3" fill="#1B248C"/>
+        <rect x="26" y="53" width="20" height="7" fill="url(#g-indigo)"/>
+        <ellipse cx="36" cy="53" rx="10" ry="3" fill="url(#g-indigo)"/>
+        <!-- coin 3 (mid) -->
+        <ellipse cx="56" cy="46" rx="11" ry="3.5" fill="#1B248C"/>
+        <rect x="45" y="38" width="22" height="8" fill="url(#g-indigo)"/>
+        <ellipse cx="56" cy="38" rx="11" ry="3.5" fill="url(#g-indigo)"/>
+        <ellipse cx="51" cy="36" rx="5" ry="1.4" fill="url(#g-hi)"/>
+        <!-- coin 4 (top, biggest) -->
+        <ellipse cx="74" cy="30" rx="12" ry="4" fill="#1B248C"/>
+        <rect x="62" y="22" width="24" height="8" fill="url(#g-indigo)"/>
+        <ellipse cx="74" cy="22" rx="12" ry="4" fill="url(#g-indigo)"/>
+        <ellipse cx="68" cy="19" rx="6" ry="1.6" fill="url(#g-hi)"/>
+        <text x="74" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-size="6" font-weight="700" fill="white">Ξ</text>
+      </symbol>
+
+      <!-- Yield: Senior bucket overflowing residual to ETHX coin (Layer three) -->
+      <symbol id="ic-yield-residual" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="30" ry="4" fill="url(#g-shadow)"/>
+        <!-- bucket body (indigo, senior) -->
+        <path d="M20 28 L28 70 Q 28 74 32 74 L60 74 Q 64 74 64 70 L72 28 Z" fill="url(#g-indigo)" stroke="#1B248C" stroke-width="1.2"/>
+        <ellipse cx="46" cy="28" rx="26" ry="6" fill="#3947DA"/>
+        <ellipse cx="46" cy="28" rx="22" ry="4.5" fill="#0B0F26"/>
+        <!-- fluid line just under brim -->
+        <ellipse cx="46" cy="30" rx="22" ry="3" fill="#5C68E8" opacity="0.7"/>
+        <!-- overflow droplets pouring off the right rim -->
+        <path d="M68 30 Q 78 36 78 48 Q 78 60 84 64" stroke="url(#g-amber)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="80" cy="42" r="2.4" fill="url(#g-amber)"/>
+        <circle cx="84" cy="54" r="1.8" fill="url(#g-amber)"/>
+        <!-- amber receiving coin at bottom right -->
+        <ellipse cx="78" cy="74" rx="12" ry="4" fill="#7A4A14"/>
+        <rect x="66" y="66" width="24" height="8" fill="url(#g-amber)"/>
+        <ellipse cx="78" cy="66" rx="12" ry="4" fill="url(#g-amber)"/>
+        <ellipse cx="72" cy="63" rx="6" ry="1.4" fill="url(#g-hi)"/>
+        <!-- highlight on bucket -->
+        <path d="M28 36 L33 64" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+      </symbol>
+
+      <!-- ETHX share: donut chart with amber slice (pro-rata residual share) -->
+      <symbol id="ic-ethx-share" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="28" ry="4" fill="url(#g-shadow)"/>
+        <!-- back ring (deep ink) -->
+        <circle cx="48" cy="46" r="30" fill="#0B0F26"/>
+        <circle cx="48" cy="46" r="28" fill="url(#g-indigo-deep)"/>
+        <!-- amber arc slice (about 40%) -->
+        <path d="M48 18 A 28 28 0 0 1 73.95 56.83 L48 46 Z" fill="url(#g-amber)"/>
+        <!-- inner hole -->
+        <circle cx="48" cy="46" r="14" fill="#F4F2EC"/>
+        <!-- center label tick -->
+        <text x="48" y="50" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#0B0F26">Ξx</text>
+        <!-- highlight -->
+        <ellipse cx="38" cy="28" rx="14" ry="6" fill="url(#g-hi)" opacity="0.55"/>
+      </symbol>
+
+      <!-- ETHX discount: staircase of bars with a % badge -->
+      <symbol id="ic-ethx-discount" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="32" ry="4" fill="url(#g-shadow)"/>
+        <!-- four step bars, ascending -->
+        <rect x="10" y="60" width="16" height="18" rx="3" fill="#1A2240"/>
+        <rect x="10" y="60" width="16" height="4"  rx="2" fill="url(#g-hi)" opacity="0.4"/>
+        <rect x="28" y="50" width="16" height="28" rx="3" fill="url(#g-slab-indigo)"/>
+        <rect x="28" y="50" width="16" height="4"  rx="2" fill="url(#g-hi)" opacity="0.5"/>
+        <rect x="46" y="38" width="16" height="40" rx="3" fill="url(#g-slab-indigo)"/>
+        <rect x="46" y="38" width="16" height="4"  rx="2" fill="url(#g-hi)" opacity="0.5"/>
+        <rect x="64" y="24" width="16" height="54" rx="3" fill="url(#g-slab-amber)"/>
+        <rect x="64" y="24" width="16" height="4"  rx="2" fill="url(#g-hi)" opacity="0.6"/>
+        <!-- percent badge over the tallest bar -->
+        <circle cx="72" cy="18" r="11" fill="#0B0F26"/>
+        <circle cx="72" cy="18" r="11" fill="none" stroke="url(#g-amber)" stroke-width="1.5"/>
+        <text x="72" y="22" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#FFB766">%</text>
+      </symbol>
+
+      <!-- ETHX governance: speedometer/gauge with queue + cap markers -->
+      <symbol id="ic-ethx-gov" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="32" ry="4" fill="url(#g-shadow)"/>
+        <!-- outer dial body -->
+        <path d="M14 64 A 34 34 0 0 1 82 64" fill="#0B0F26"/>
+        <path d="M14 64 A 34 34 0 0 1 82 64" fill="url(#g-ink-sphere)" opacity="0.85"/>
+        <!-- gauge arc track -->
+        <path d="M22 60 A 26 26 0 0 1 74 60" stroke="#2A37C0" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <!-- filled portion (queue progress) -->
+        <path d="M22 60 A 26 26 0 0 1 56 38.5" stroke="url(#g-amber)" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <!-- needle -->
+        <line x1="48" y1="62" x2="60" y2="38" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="62" r="4" fill="white"/>
+        <circle cx="48" cy="62" r="2" fill="#0B0F26"/>
+        <!-- tick labels -->
+        <text x="20" y="74" font-family="Inter,sans-serif" font-size="6" font-weight="600" fill="#A6AEF6">queue</text>
+        <text x="62" y="74" font-family="Inter,sans-serif" font-size="6" font-weight="600" fill="#FFB766">cap</text>
+        <!-- base shelf -->
+        <rect x="10" y="62" width="76" height="6" rx="2" fill="#1B248C"/>
+      </symbol>
+
+      <!-- ETHX access: 3D key (early access to new tranches) -->
+      <symbol id="ic-ethx-access" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="84" rx="28" ry="4" fill="url(#g-shadow)"/>
+        <!-- key bow (head ring) -->
+        <circle cx="30" cy="44" r="18" fill="url(#g-amber)"/>
+        <circle cx="30" cy="44" r="18" fill="none" stroke="#7A4A14" stroke-width="1.5"/>
+        <circle cx="30" cy="44" r="9" fill="#F4F2EC"/>
+        <ellipse cx="22" cy="34" rx="8" ry="4" fill="url(#g-hi)" opacity="0.55"/>
+        <!-- shaft -->
+        <rect x="46" y="40" width="38" height="8" rx="3" fill="url(#g-amber)"/>
+        <rect x="46" y="40" width="38" height="3" rx="2" fill="url(#g-hi)" opacity="0.5"/>
+        <!-- teeth -->
+        <rect x="68" y="48" width="6" height="8" rx="1" fill="url(#g-amber)"/>
+        <rect x="78" y="48" width="6" height="6" rx="1" fill="url(#g-amber)"/>
+      </symbol>
+
+      <!-- ETHX exit: door with arrow (clean unstake/claim path) -->
+      <symbol id="ic-ethx-exit" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="32" ry="4" fill="url(#g-shadow)"/>
+        <!-- doorframe -->
+        <rect x="20" y="14" width="34" height="64" rx="3" fill="#1A2240"/>
+        <rect x="24" y="18" width="26" height="56" rx="2" fill="url(#g-indigo)"/>
+        <!-- opening edge highlight -->
+        <rect x="24" y="18" width="3" height="56" fill="url(#g-hi)" opacity="0.45"/>
+        <!-- doorknob -->
+        <circle cx="45" cy="48" r="2.4" fill="#FFB766"/>
+        <!-- exit arrow -->
+        <path d="M58 48 L82 48" stroke="url(#g-amber)" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M74 40 L84 48 L74 56" stroke="url(#g-amber)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- floor line -->
+        <rect x="14" y="78" width="74" height="2" rx="1" fill="#0B0F26" opacity="0.3"/>
+      </symbol>
+
+      <!-- ETHX ledger: browser panel mockup with rows (personal panel / on-chain ledger) -->
+      <symbol id="ic-ethx-ledger" viewBox="0 0 96 96">
+        <ellipse cx="48" cy="86" rx="32" ry="4" fill="url(#g-shadow)"/>
+        <!-- panel back -->
+        <rect x="12" y="16" width="72" height="60" rx="6" fill="#0B0F26"/>
+        <rect x="12" y="16" width="72" height="60" rx="6" fill="url(#g-ink-sphere)" opacity="0.6"/>
+        <!-- title bar -->
+        <rect x="12" y="16" width="72" height="12" rx="6" fill="#1A2240"/>
+        <rect x="12" y="22" width="72" height="6" fill="#1A2240"/>
+        <circle cx="20" cy="22" r="1.8" fill="#FF6B6B"/>
+        <circle cx="26" cy="22" r="1.8" fill="#FFB766"/>
+        <circle cx="32" cy="22" r="1.8" fill="#5BD58A"/>
+        <!-- row 1: stake -->
+        <rect x="18" y="34" width="20" height="4" rx="1.5" fill="#A6AEF6" opacity="0.7"/>
+        <rect x="46" y="34" width="32" height="4" rx="1.5" fill="url(#g-amber)"/>
+        <!-- row 2: rewards -->
+        <rect x="18" y="44" width="26" height="4" rx="1.5" fill="#A6AEF6" opacity="0.7"/>
+        <rect x="52" y="44" width="26" height="4" rx="1.5" fill="#A6AEF6"/>
+        <!-- row 3: tier -->
+        <rect x="18" y="54" width="14" height="4" rx="1.5" fill="#A6AEF6" opacity="0.7"/>
+        <rect x="40" y="54" width="38" height="4" rx="1.5" fill="url(#g-indigo)"/>
+        <!-- row 4: queued -->
+        <rect x="18" y="64" width="22" height="4" rx="1.5" fill="#A6AEF6" opacity="0.7"/>
+        <rect x="48" y="64" width="30" height="4" rx="1.5" fill="#5BD58A" opacity="0.9"/>
+      </symbol>
+    </svg>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-row">
+          <div>
+            <h1>Where ETH becomes a <em>stable dollar of ether</em>.</h1>
+            <p class="hero-sub">
+              ETHX Protocol is a two-token system on Ethereum. ETHR is the par-stable senior token, always redeemable for ETH. ETHX is the equity token that earns the residual yield. The waterfall between them runs entirely on chain.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-lg" href="earn.html">Start earning</a>
+              <a class="btn btn-ghost btn-lg" href="docs/whitepaper.html">Read whitepaper</a>
+            </div>
+          </div>
+
+          <aside class="hero-visual" aria-hidden="true">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s-4);">
+              <span class="hero-visual-eyebrow">Senior tranche</span>
+              <span class="brand-chevron on-mist" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <path d="M10 22 L32 44 L54 22" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M18 18 L32 32 L46 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+                </svg>
+              </span>
+            </div>
+            <h2 class="hero-visual-headline">A dollar of ether you can redeem at any time.</h2>
+            <div class="hero-visual-foot">
+              <div class="hero-visual-stat">
+                <div class="value">0.01<span style="opacity:.55;font-size:.45em;margin-left:6px;">ETH</span></div>
+                <div class="label">per ETHR, fixed</div>
+              </div>
+              <div class="hero-visual-stat" style="text-align:right;">
+                <div class="value" id="hero-sethr-apy" style="font-feature-settings: 'tnum';">—</div>
+                <div class="label">Vault APY</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANCHES -->
+    <section class="section tight">
+      <div class="container">
+        <div class="tranche-panel">
+          <div class="tranche-card senior">
+            <div class="tranche-head">
+              <span class="pill solid">Senior</span>
+              <span class="pill outline">ETHR + sETHR</span>
+            </div>
+            <div>
+              <div class="tranche-symbol">A dollar of ether, redeemable at par.</div>
+              <p class="tranche-desc">Send ETH, receive ETHR at a fixed ratio of 0.01 ETH per token. Stake it as sETHR to receive your share of senior yield. Redemption back to ETH is always on, subject only to a small fee.</p>
+            </div>
+            <div class="tranche-metrics">
+              <div class="metric">
+                <span class="metric-label">Par</span>
+                <span class="metric-value">0.01<span style="opacity:.5;font-size:.45em;margin-left:6px;">ETH</span></span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Vault APY</span>
+                <span class="metric-value" id="tile-sethr-apy">—</span>
+              </div>
+            </div>
+            <a class="btn btn-secondary" href="mint.html">Mint ETHR</a>
+          </div>
+
+          <div class="tranche-card">
+            <div class="tranche-head">
+              <span class="pill">Equity</span>
+              <span class="pill outline">ETHX</span>
+            </div>
+            <div>
+              <div class="tranche-symbol">The equity claim on protocol cash flow.</div>
+              <p class="tranche-desc">Zap ETH straight into a staked ETHX position in a single transaction. Senior holders are paid first. Whatever is left flows to ETHX stakers as WETH rewards.</p>
+            </div>
+            <div class="tranche-metrics">
+              <div class="metric">
+                <span class="metric-label">Total staked</span>
+                <span class="metric-value" id="hero-staked">—</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Staking APR</span>
+                <span class="metric-value" id="hero-ethx-apr">—</span>
+              </div>
+            </div>
+            <a class="btn btn-outline" href="earn.html">Zap into ETHX</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPITAL STACK ANALOGY -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">The shape of this thing</span>
+            <h2 class="section-title">A treasury company's capital stack, but on chain.</h2>
+          </div>
+          <p class="section-sub">MicroStrategy holds bitcoin and issues two kinds of paper against it: the STRC preferred and MSTR common. ETHX Protocol takes the same shape and rebuilds it in solidity, with ether as the reserve and the waterfall enforced by code.</p>
+        </div>
+
+        <div class="diagram" role="figure" aria-label="A treasury stack, on chain">
+          <div class="diagram-eyebrow">A treasury stack, on chain</div>
+          <div class="diagram-title">Three layers, paid in this order.</div>
+          <div class="cap-stack">
+            <div class="row equity">
+              <span class="layer-label">Top of stack</span>
+              <span class="layer-name">ETHX <small>Equity. Fixed supply. First loss, last paid, all the upside.</small></span>
+              <span class="layer-tag">Residual</span>
+            </div>
+            <div class="row senior">
+              <span class="layer-label">Middle</span>
+              <span class="layer-name">ETHR <small>Senior, par-stable at 0.01 ETH. Paid first from the fee waterfall.</small></span>
+              <span class="layer-tag">Par 0.01 ETH</span>
+            </div>
+            <div class="row reserve">
+              <span class="layer-label">Bottom</span>
+              <span class="layer-name">ETH reserve <small>The asset the whole stack is denominated against, custodied in the protocol.</small></span>
+              <span class="layer-tag">100% backed</span>
+            </div>
+          </div>
+          <p class="diagram-caption">Same shape as MicroStrategy's balance sheet: a reserve asset, a senior par-stable claim, and an equity claim on what's left. The difference is that on chain, the waterfall is a contract, not a vote.</p>
+        </div>
+
+        <div class="compare">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Capital layer</th>
+                <th>MicroStrategy</th>
+                <th class="col-highlight">ETHX Protocol</th>
+                <th>What the holder gets</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>The reserve asset</td>
+                <td>Bitcoin on the balance sheet</td>
+                <td class="col-highlight">ETH inside the protocol</td>
+                <td>The asset the whole stack is denominated against.</td>
+              </tr>
+              <tr>
+                <td>The senior, par-stable claim</td>
+                <td>STRC preferred at $100</td>
+                <td class="col-highlight">ETHR at 0.01 ETH</td>
+                <td>A price that does not move. Paid first from cash flow.</td>
+              </tr>
+              <tr>
+                <td>The equity</td>
+                <td>MSTR common stock</td>
+                <td class="col-highlight">ETHX, fixed supply</td>
+                <td>The residual. First loss, last paid, and the upside on growth.</td>
+              </tr>
+              <tr>
+                <td>How the senior gets paid</td>
+                <td>Discretionary dividend, set by the board</td>
+                <td class="col-highlight">Mechanical fee waterfall</td>
+                <td>STRC waits for a vote. ETHR holders read a contract.</td>
+              </tr>
+              <tr>
+                <td>Where you read the rules</td>
+                <td>SEC filings</td>
+                <td class="col-highlight">Etherscan</td>
+                <td>Same idea, fewer footnotes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">How it works</span>
+            <h2 class="section-title">Two tokens, one honest waterfall.</h2>
+          </div>
+          <p class="section-sub">Senior holders are paid first from the protocol's revenue. Whatever is left flows to the equity tranche. The split is encoded in the contracts. No operator routes the money.</p>
+        </div>
+
+        <div class="three-up">
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-ethr"/></svg></div>
+            <span class="num">01</span>
+            <h3>Mint at par</h3>
+            <p>Send ETH and receive <span class="tk ethr">ETHR</span> 1 for 1 against the fixed par. Stake it as <span class="tk sethr">sETHR</span> to begin accruing senior yield.</p>
+          </div>
+          <div class="feature">
+            <div class="illus amber"><svg viewBox="0 0 96 96"><use href="#ic-ethx"/></svg></div>
+            <span class="num">02</span>
+            <h3>Zap into equity</h3>
+            <p>The liquidity manager swaps your ETH into <span class="tk ethx">ETHX</span> and stakes it in a single transaction. Your position starts earning the residual on the next block.</p>
+          </div>
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-stack"/></svg></div>
+            <span class="num">03</span>
+            <h3>Fees flow on chain</h3>
+            <p>Mint, redeem and swap fees collect in WETH and are settled into the staking and reserve surfaces on a fixed periodic schedule. Each holder&rsquo;s share accrues continuously and is claimed from their own staking position. The split between staking rewards and the strategic reserve is fixed at deploy.</p>
+          </div>
+        </div>
+
+        <div class="three-up" style="margin-top: var(--s-4);">
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-sethr"/></svg></div>
+            <span class="num">04</span>
+            <h3>Senior first</h3>
+            <p>The vault's share of fees lands in <span class="tk sethr">sETHR</span>. Only the residual reaches <span class="tk ethx">ETHX</span> stakers. The order is enforced by the contracts.</p>
+          </div>
+          <div class="feature">
+            <div class="illus cream"><svg viewBox="0 0 96 96"><use href="#ic-eth"/></svg></div>
+            <span class="num">05</span>
+            <h3>Redemption is always on</h3>
+            <p><span class="tk ethr">ETHR</span> holders can redeem for ETH at par at any time, subject only to a small fee. There is no queue. There is no oracle.</p>
+          </div>
+          <div class="feature">
+            <div class="illus ink"><svg viewBox="0 0 96 96"><use href="#ic-clock"/></svg></div>
+            <span class="num">06</span>
+            <h3>Governance is minimal</h3>
+            <p>Treasury and reserve actions go through a public queue, a delay and an execution window. You can see them before they land.</p>
+          </div>
+        </div>
+
+        <div class="diagram" role="figure" aria-label="How one deposit splits">
+          <div class="diagram-eyebrow">How one deposit splits</div>
+          <div class="diagram-title">From a single ETH transfer to two distinct claims.</div>
+          <div class="waterfall">
+            <div class="node entry">
+              <span class="step">01 — You</span>
+              <span class="title">Send ETH</span>
+              <span class="detail">One transaction, one wallet, one decision: mint senior, or zap to equity.</span>
+            </div>
+            <div class="arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="node">
+              <span class="step">02 — Protocol</span>
+              <span class="title">Reserve takes ETH at par</span>
+              <span class="detail">ETH lands in the reserve. Idle balance is supplied to Aave on a supply-only path for the base APY.</span>
+            </div>
+            <div class="arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="node senior">
+              <span class="step">03a — Senior path</span>
+              <span class="title">Receive <span class="tk ethr">ETHR</span></span>
+              <span class="detail">1 ETHR per 0.01 ETH, fixed. Stake as <span class="tk sethr">sETHR</span> to accrue the senior share of fees on top of the Aave floor.</span>
+            </div>
+          </div>
+          <div class="waterfall" style="margin-top: var(--s-4);">
+            <div class="node equity" style="grid-column: 1 / span 3;">
+              <span class="step">03b — Equity path</span>
+              <span class="title">Or zap to <span class="tk ethx">ETHX</span></span>
+              <span class="detail">The liquidity manager routes your ETH into ETHX and stakes it in a single call. You hold the residual claim on every fee distribution.</span>
+            </div>
+            <div class="arrow" aria-hidden="true" style="grid-column: 4;">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="node" style="grid-column: 5;">
+              <span class="step">04 — Always</span>
+              <span class="title">Settled on schedule</span>
+              <span class="detail">Periodic settlement routes WETH rewards to <span class="tk sethr">sETHR</span> first, residual to <span class="tk ethx">ETHX</span> stakers. Each holder claims their own share from their own staking position.</span>
+            </div>
+          </div>
+          <p class="diagram-caption">No operator routes the money. The senior is paid first because the splitter is immutable; the equity earns the residual because that is what's left after the contracts run.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- YIELD ARCHITECTURE -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Where the yield comes from</span>
+            <h2 class="section-title">A floor from Aave. The upside from the protocol.</h2>
+          </div>
+          <p class="section-sub">ETH sitting in the senior reserve does not idle. It is supplied to a blue-chip lending market for a base APY. On top of that, every mint, redeem and swap fee compounds the same way. Two layers, stacked.</p>
+        </div>
+
+        <div class="three-up">
+          <div class="feature">
+            <div class="illus aave"><svg viewBox="0 0 96 96"><use href="#ic-aave"/></svg></div>
+            <span class="num">A</span>
+            <h3>Layer one. The Aave floor.</h3>
+            <p>Idle senior ETH is deployed into a single, vetted lending market on a supply-only path. This puts a floor under <span class="tk sethr">sETHR</span> yield on day one, even when protocol volume is light.</p>
+            <span class="aave-chip" aria-label="Integration with Aave">
+              <span class="aave-pre">Lending floor</span>
+              <span class="aave-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 19 A 9 9 0 0 1 21 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="8" cy="18" r="1.8" fill="currentColor"/>
+                  <circle cx="12.5" cy="18" r="1.8" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="aave-word">Aave</span>
+            </span>
+          </div>
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-yield-coins"/></svg></div>
+            <span class="num">B</span>
+            <h3>Layer two. Protocol fees.</h3>
+            <p>Mint, redeem and LP-zap fees collect in WETH inside the splitter. The fixed split routes the senior share into <span class="tk sethr">sETHR</span>. As volume grows, this layer compounds on top of the Aave floor.</p>
+          </div>
+          <div class="feature">
+            <div class="illus amber"><svg viewBox="0 0 96 96"><use href="#ic-yield-residual"/></svg></div>
+            <span class="num">C</span>
+            <h3>The residual is the equity.</h3>
+            <p>Whatever exceeds what the senior tranche needs to be made whole flows to <span class="tk ethx">ETHX</span> stakers as WETH rewards. When protocol use scales, the equity tranche scales with it.</p>
+          </div>
+        </div>
+
+        <div class="diagram" role="figure" aria-label="A floor, then the upside">
+          <div class="diagram-eyebrow">A floor, then the upside</div>
+          <div class="diagram-title">Two layers of yield, stacked.</div>
+          <div class="yield-layers">
+            <div class="band residual">
+              <div class="heading">
+                <span class="tag">Layer three — equity</span>
+                <span class="label">ETHX residual</span>
+              </div>
+              <div class="copy">Whatever is left after the senior tranche is made whole flows pro rata to staked ETHX as WETH rewards. The further protocol volume scales, the thicker this band gets.</div>
+            </div>
+            <div class="band fees">
+              <div class="heading">
+                <span class="tag">Layer two — fees</span>
+                <span class="label">Senior share of fees</span>
+              </div>
+              <div class="copy">Mint, redeem and zap fees collect in the splitter. The senior portion lands in sETHR. Higher protocol use means a higher second layer of yield for the senior tranche.</div>
+            </div>
+            <div class="band floor">
+              <div class="heading">
+                <span class="tag">Layer one — floor</span>
+                <span class="label">Aave base APY</span>
+                <span class="aave-chip" aria-label="Integration with Aave" style="margin-top:6px;">
+                  <span class="aave-pre">Powered by</span>
+                  <span class="aave-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M3 19 A 9 9 0 0 1 21 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                      <circle cx="8" cy="18" r="1.8" fill="currentColor"/>
+                      <circle cx="12.5" cy="18" r="1.8" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="aave-word">Aave</span>
+                </span>
+              </div>
+              <div class="copy">Idle reserve ETH is supplied to a blue-chip lending market. This is the floor under sETHR APY on day one, even when volume is light.</div>
+            </div>
+          </div>
+          <p class="diagram-caption">Read it bottom up: Aave is the floor. Protocol fees stack on top for the senior tranche. Everything above that is the equity claim. No layer steals from the one below it.</p>
+        </div>
+
+        <div style="margin-top: var(--s-5); text-align: right;">
+          <a class="btn btn-ghost btn-sm" href="docs/yield.html">Read the full yield model</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AAVE COMPARISON -->
+    <section class="section tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Not just another lending pool</span>
+            <h2 class="section-title">Aave gives you one rate. ETHX Protocol gives you a tranche.</h2>
+          </div>
+          <p class="section-sub">A lending market pays every depositor the same variable rate. ETHX Protocol takes that rate as a floor and stacks a protocol on top of it. You pick the tranche that fits your risk appetite.</p>
+        </div>
+
+        <div class="compare">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>If you want</th>
+                <th>Aave</th>
+                <th class="col-highlight">ETHX Protocol senior (sETHR)</th>
+                <th class="col-highlight">ETHX Protocol equity (ETHX)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A par-stable claim on ETH</td>
+                <td>aWETH, drifts with rate</td>
+                <td class="col-highlight">ETHR at a fixed 0.01 ETH</td>
+                <td>Not the right tool</td>
+              </tr>
+              <tr>
+                <td>Yield with a floor</td>
+                <td>Variable supply APY only</td>
+                <td class="col-highlight">Aave floor plus senior share of fees</td>
+                <td>Residual, levered to protocol use</td>
+              </tr>
+              <tr>
+                <td>Upside if the protocol grows</td>
+                <td>None. You hold the same aToken.</td>
+                <td>Higher sETHR APY as volume scales</td>
+                <td class="col-highlight">The whole equity claim</td>
+              </tr>
+              <tr>
+                <td>First loss</td>
+                <td>The depositor</td>
+                <td>ETHX absorbs it first</td>
+                <td class="col-highlight">You. That is the equity bargain.</td>
+              </tr>
+              <tr>
+                <td>Where the rules live</td>
+                <td>Aave contracts</td>
+                <td class="col-highlight">ETHX Protocol contracts, calling Aave</td>
+                <td class="col-highlight">ETHX Protocol contracts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE STATS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Live</span>
+            <h2 class="section-title">The protocol, in numbers.</h2>
+          </div>
+          <p class="section-sub">All values are read from chain and refresh every fifteen seconds. The full transparency dashboard breaks each line down.</p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-tile sage">
+            <span class="metric-label">ETHR supply</span>
+            <span class="metric-value" id="stat-ethr-supply">—</span>
+            <span class="metric-hint">Backed at par by ETH held in the protocol.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">sETHR TVL</span>
+            <span class="metric-value" id="stat-sethr-tvl">—</span>
+            <span class="metric-hint">Senior tranche assets under management.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">ETHX staked</span>
+            <span class="metric-value" id="stat-ethx-staked">—</span>
+            <span class="metric-hint">Equity tranche earning the residual.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">Pending fees</span>
+            <span class="metric-value" id="stat-fees-pending">—</span>
+            <span class="metric-hint">WETH in the splitter, awaiting distribute.</span>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--s-5); text-align: right;">
+          <a class="btn btn-ghost btn-sm" href="stats.html">Open transparency dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE -->
+    <section class="section tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">How ETHX Protocol compares</span>
+            <h2 class="section-title">A stable dollar of ether, without the off-chain footnotes.</h2>
+          </div>
+          <p class="section-sub">Most stable dollars hide a custodian, a treasury or an oracle behind a clean wrapper. ETHX Protocol keeps the mechanism in view.</p>
+        </div>
+
+        <div class="compare">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th class="col-highlight">ETHX Protocol</th>
+                <th>Fiat-backed stablecoin</th>
+                <th>Algorithmic stablecoin</th>
+                <th>Liquid staking token</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Collateral location</td>
+                <td class="col-highlight">On chain, in ETH</td>
+                <td>Off chain, in a bank</td>
+                <td>Self-referential</td>
+                <td>On chain, in ETH</td>
+              </tr>
+              <tr>
+                <td>Redemption</td>
+                <td class="col-highlight">Always on, par for ETH</td>
+                <td>Depends on the issuer</td>
+                <td>Depends on liquidity</td>
+                <td>Subject to withdrawal queue</td>
+              </tr>
+              <tr>
+                <td>Yield</td>
+                <td class="col-highlight">Senior gets paid first, equity earns the residual</td>
+                <td>None, by design</td>
+                <td>None, or unstable</td>
+                <td>Distributed pro rata</td>
+              </tr>
+              <tr>
+                <td>Operator surface</td>
+                <td class="col-highlight">Timelocked, public, capped</td>
+                <td>Full issuer discretion</td>
+                <td>Often opaque</td>
+                <td>Validator dependent</td>
+              </tr>
+              <tr>
+                <td>Oracle dependency</td>
+                <td class="col-highlight">None for par</td>
+                <td>None</td>
+                <td>Yes</td>
+                <td>Limited</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETHX HOLDER UTILITY -->
+    <section class="section tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">If you hold ETHX</span>
+            <h2 class="section-title">What unlocks the moment you connect.</h2>
+          </div>
+          <p class="section-sub">ETHX is not a passive bag. The contracts read your staked balance and treat you as the equity holder you are. Connecting a wallet that holds ETHX surfaces four things at once.</p>
+        </div>
+
+        <div class="three-up">
+          <div class="feature">
+            <div class="illus amber"><svg viewBox="0 0 96 96"><use href="#ic-ethx-share"/></svg></div>
+            <span class="num">i</span>
+            <h3>Your share of the residual.</h3>
+            <p>Staked <span class="tk ethx">ETHX</span> earns the pro-rata residual in WETH on every distribute. Your accrued rewards, your effective APR and your claim button surface immediately.</p>
+          </div>
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-ethx-discount"/></svg></div>
+            <span class="num">ii</span>
+            <h3>Tiered fee discounts on ETHR.</h3>
+            <p>The protocol reads your staked <span class="tk ethx">ETHX</span> and applies a discount on <span class="tk ethr">ETHR</span> mint and redeem fees. The more you stake, the cheaper you move between ETH and the senior tranche. Tiers and thresholds are in the whitepaper.</p>
+          </div>
+          <div class="feature">
+            <div class="illus ink"><svg viewBox="0 0 96 96"><use href="#ic-ethx-gov"/></svg></div>
+            <span class="num">iii</span>
+            <h3>Governance signal.</h3>
+            <p>Treasury and StrategicReserve actions go through a public queue. <span class="tk ethx">ETHX</span> stake weight is the signal the contracts watch. You see the queue, the timer and the cap on the same page.</p>
+          </div>
+          <div class="feature">
+            <div class="illus amber"><svg viewBox="0 0 96 96"><use href="#ic-ethx-access"/></svg></div>
+            <span class="num">iv</span>
+            <h3>Early access to new tranches.</h3>
+            <p>When the protocol ships a new senior product or a new strategy slot, <span class="tk ethx">ETHX</span> stakers get the first window. The equity holders are the ones who underwrote the system; they get the first look.</p>
+          </div>
+          <div class="feature">
+            <div class="illus indigo"><svg viewBox="0 0 96 96"><use href="#ic-ethx-exit"/></svg></div>
+            <span class="num">v</span>
+            <h3>Cleaner exits.</h3>
+            <p>Unstake, claim and re-zap are exposed as first-class actions. The cooldown, rewards balance and gas estimate are shown before you sign. No hidden routing.</p>
+          </div>
+          <div class="feature">
+            <div class="illus cream"><svg viewBox="0 0 96 96"><use href="#ic-ethx-ledger"/></svg></div>
+            <span class="num">vi</span>
+            <h3>The full ledger on you.</h3>
+            <p>Your stake, your earned WETH, your discount tier and your queued governance positions all live on one personal panel. Same numbers anyone with your address would see on Etherscan.</p>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--s-5); text-align: right;">
+          <a class="btn btn-ghost btn-sm" href="earn.html">Connect a wallet to see your position</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCLOSURES -->
+    <section class="section">
+      <div class="container narrow">
+        <div class="section-head" style="grid-template-columns: 1fr;">
+          <div>
+            <span class="section-eyebrow">Read before you deposit</span>
+            <h2 class="section-title">A protocol is not a promise.</h2>
+            <p class="section-sub">ETHX Protocol is engineered to be transparent about its mechanics and its risks. The list below is not exhaustive. The full disclosures are in the docs.</p>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--s-6);">
+          <details class="disclosure">
+            <summary>ETHR is par stable, not pegged</summary>
+            <div class="disclosure-body">
+              <p>ETHR holds a fixed ratio to ETH inside the contract at 0.01 ETH per token. Its market price on secondary venues can drift during stress. Redemption through the protocol is always on, except in narrowly defined governance pauses, which are visible on chain.</p>
+            </div>
+          </details>
+
+          <details class="disclosure">
+            <summary>ETHX is equity. It bears the first loss.</summary>
+            <div class="disclosure-body">
+              <p>If protocol collateral underperforms, ETHX absorbs the loss before any of it reaches ETHR. ETHX yield is residual. It is whatever is left after the senior tranche is made whole.</p>
+            </div>
+          </details>
+
+          <details class="disclosure">
+            <summary>Smart contract risk is real</summary>
+            <div class="disclosure-body">
+              <p>No audit removes risk. Only deposit what you can afford to lose. The full source, deployment addresses, and Treasury proposals are all verifiable on Etherscan.</p>
+            </div>
+          </details>
+
+          <details class="disclosure">
+            <summary>Governance is timelocked, not absent</summary>
+            <div class="disclosure-body">
+              <p>Treasury and StrategicReserve actions go through a queue, a delay and an execution window. See <a href="docs/governance.html">Governance lifecycle</a>. The ETHX contract and the LiquidityManager are scheduled for renunciation after the final wiring is confirmed and observed.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA STRIP -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-strip">
+          <div>
+            <h2>Two tokens. One waterfall. Open in any wallet.</h2>
+            <p>Mint ETHR at par. Stake it for senior yield. Or zap straight into ETHX for the equity claim.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="earn.html">Open the app</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.overview = function () {
+      const { fmtToken, fmtPct } = window.STRC_FMT;
+      const YEAR = 365 * 24 * 3600;
+
+      function setText(id, val) { const el = document.getElementById(id); if (el && val) el.textContent = val; }
+
+      function render(snap) {
+        const p = snap.protocol;
+        if (p.ethrSupply != null)
+          setText('stat-ethr-supply', fmtToken(p.ethrSupply, { suffix: 'ETHR', precision: 2 }));
+        if (p.sethrTotalAssets != null)
+          setText('stat-sethr-tvl', fmtToken(p.sethrTotalAssets, { suffix: 'ETHR', precision: 2 }));
+        if (p.stakedTotal != null) {
+          setText('stat-ethx-staked', fmtToken(p.stakedTotal, { suffix: 'ETHX', precision: 2 }));
+          setText('hero-staked',      fmtToken(p.stakedTotal, { suffix: 'ETHX', precision: 0 }));
+        }
+        if (p.feeAssetBal != null)
+          setText('stat-fees-pending', fmtToken(p.feeAssetBal, { suffix: 'WETH', precision: 4 }));
+
+        if (p.rewardRate != null && p.stakedTotal != null && p.stakedTotal > 0n) {
+          const reward = (Number(p.rewardRate) * YEAR) / 1e18;
+          const staked = Number(p.stakedTotal) / 1e18;
+          if (staked > 0 && reward > 0) {
+            setText('hero-ethx-apr', fmtPct((reward / staked) * 100, { precision: 1 }));
+          }
+        }
+      }
+
+      window.STRC.state.subscribe(render);
+      window.STRC.state.startStats();
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

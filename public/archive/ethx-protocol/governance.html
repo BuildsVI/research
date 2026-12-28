@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Governance. ETHX Protocol.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="governance">
+  <div id="header-root"></div>
+
+  <main>
+    <section class="app-head">
+      <div class="container">
+        <span class="eyebrow">Governance</span>
+        <h1>Minimal, time-locked, and in plain view.</h1>
+        <p>The protocol concentrates risk in a small number of governance surfaces. Each one is timelocked, capped, and visible on chain. The renunciation policy below is part of the launch contract.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="role-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="pill">Treasury</span>
+                <h3 class="card-title" style="margin-top:10px;">Senior treasury</h3>
+                <p class="card-subtitle">Queues and executes movements of vault assets.</p>
+              </div>
+            </div>
+            <div class="row"><span class="row-label">Governor</span><span class="row-value mono" id="g-treas">—</span></div>
+            <div class="row"><span class="row-label">Execution delay</span><span class="row-value" id="g-treas-delay">—</span></div>
+            <div class="row"><span class="row-label">Execution grace</span><span class="row-value" id="g-treas-grace">—</span></div>
+            <div class="card-footer">
+              <a class="btn btn-ghost btn-sm" href="docs/governance.html">Read the lifecycle</a>
+            </div>
+          </div>
+
+          <div class="card sage">
+            <div class="card-header">
+              <div>
+                <span class="pill solid">Reserve</span>
+                <h3 class="card-title" style="margin-top:10px;">Strategic reserve</h3>
+                <p class="card-subtitle">Holds ETHX from the splitter. Movements are bounded.</p>
+              </div>
+            </div>
+            <div class="row"><span class="row-label">Governor</span><span class="row-value mono" id="g-res">—</span></div>
+            <div class="row"><span class="row-label">Execution delay</span><span class="row-value" id="g-res-delay">—</span></div>
+            <div class="row"><span class="row-label">Max per action</span><span class="row-value" id="g-res-cap">—</span></div>
+            <div class="card-footer">
+              <a class="btn btn-ghost btn-sm" href="docs/reserve.html">How it works</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: var(--s-6);">
+          <div class="card-header">
+            <h3 class="card-title">Contract addresses</h3>
+            <span class="pill" id="g-network">—</span>
+          </div>
+
+          <div id="g-addrs"></div>
+
+          <div class="alert sage" style="margin-top: var(--s-4);">
+            <span class="mono" style="opacity:.8;">i</span>
+            <div>Addresses populate after the launch deploy. Until then this list shows placeholders. Always verify the address on Etherscan before transacting.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: var(--s-6);">
+          <div class="card-header">
+            <h3 class="card-title">Privilege surface and renunciation</h3>
+          </div>
+          <p style="color: var(--ink-2); margin-bottom: var(--s-4);">
+            &ldquo;Governor&rdquo; is not a person who can do whatever they want. It is a multisig address with a narrowly scoped role inside the contracts. Every privileged action is clamped by hard-coded bounds, queued behind a public timelock, and visible on chain before it can execute. After the launch sequence, the privilege surface shrinks further by permanent renunciation on two contracts.
+          </p>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Contract</th><th>What can be done</th><th>Post-launch state</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ETHX</td><td>Initial mint only, at genesis</td><td><span class="text-sage">Ownership renounced &mdash; no further mint, ever</span></td></tr>
+                <tr><td>LiquidityManager</td><td>Seed LP, then either lock or recover</td><td><span class="text-sage">Ownership renounced &mdash; LP is permanent</span></td></tr>
+                <tr><td>FeeSplitter</td><td>Nothing; no owner exists at any point</td><td><span class="text-sage">No owner. Split ratio and destinations immutable.</span></td></tr>
+                <tr><td>ETHXStaking</td><td>Nothing; rewards distributor is the FeeSplitter</td><td><span class="text-sage">Distributor permanent. No admin levers.</span></td></tr>
+                <tr><td>ETHR</td><td>Adjust mint/redeem fee within hard-coded 0&ndash;100 bps bounds</td><td>Clamped by code, behind a public timelock</td></tr>
+                <tr><td>sETHR</td><td>Adjust cooldown within hard-coded 0&ndash;30 day cap</td><td>Clamped by code, behind a public timelock</td></tr>
+                <tr><td>StrategicReserve</td><td>Queue disbursements capped per action; no drain function</td><td>Capped + timelocked + observable; expiry permissionless</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert" style="margin-top: var(--s-5);">
+            <span class="mono" style="opacity:.8;">i</span>
+            <div>The governor cannot mint to itself, retarget any cash flow, drain the reserve, or change the redemption ratio. Those operations do not exist anywhere in the deployed code.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.governance = function () {
+      const { fmtAddr, fmtDuration } = window.STRC_FMT;
+      const C = window.STRC_CONFIG;
+
+      document.getElementById('g-network').textContent = `network: ${C.network} · chainId ${C.chain.id}`;
+
+      const order = ['ETHR','sETHR','ETHX','Issuer','ETHXStaking','ETHXZapper','Treasury','NAVOracle','LiquidityManager','FeeSplitter','StrategicReserve','WETH'];
+      const host = document.getElementById('g-addrs');
+      host.innerHTML = order.map(name => {
+        const addr = C.contracts[name] || '';
+        const short = addr ? fmtAddr(addr) : '<span class="text-faint">not configured</span>';
+        const url = addr ? C.explorer('address', addr) : '';
+        const actions = addr
+          ? `<button class="btn btn-ghost btn-sm copy-btn" data-c="${addr}">Copy</button>${url ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${url}">Etherscan</a>` : ''}`
+          : '';
+        return `
+          <div class="addr-row">
+            <div class="addr-label">${name}</div>
+            <div class="addr-val">${addr || short}</div>
+            <div class="addr-actions">${actions}</div>
+          </div>
+        `;
+      }).join('');
+      host.querySelectorAll('.copy-btn').forEach(b => {
+        b.onclick = () => window.STRC.ui.copy(b.dataset.c, b);
+      });
+
+      const ms = C.meta.multisig;
+      if (C.contracts.StrategicReserve) {
+        try {
+          const r = window.STRC.web3.contract('StrategicReserve');
+          Promise.all([r.governor(), r.EXECUTION_DELAY(), r.MAX_PER_ACTION_BPS()]).then(([gov, delay, cap]) => {
+            document.getElementById('g-res').textContent       = fmtAddr(gov);
+            document.getElementById('g-res-delay').textContent = fmtDuration(Number(delay));
+            document.getElementById('g-res-cap').textContent   = (Number(cap)/100).toFixed(2) + '%';
+          }).catch(()=>{});
+        } catch {}
+      }
+      // Treasury (and every core module) delegates authority to ETHX.governor().
+      // There is no per-contract timelock — the deployer EOA controls it directly.
+      if (C.contracts.ETHX) {
+        try {
+          const x = window.STRC.web3.contract('ETHX');
+          Promise.all([x.governor(), x.guardian()]).then(([gov, grd]) => {
+            document.getElementById('g-treas').textContent       = fmtAddr(gov);
+            document.getElementById('g-treas-delay').textContent = 'no timelock (deployer-owned)';
+            const g = document.getElementById('g-treas-grace');
+            if (g) g.textContent = 'guardian ' + fmtAddr(grd);
+          }).catch(()=>{});
+        } catch {}
+      } else if (ms && ms.governor) {
+        document.getElementById('g-treas').textContent = fmtAddr(ms.governor);
+      }
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

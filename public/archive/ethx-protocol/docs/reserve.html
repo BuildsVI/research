@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strategic reserve · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html" class="active">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">StrategicReserve</span>
+          <h1>A treasury you can audit before it spends.</h1>
+          <p class="lead">The StrategicReserve is the protocol&rsquo;s long-horizon treasury. It receives the non-staking portion of fees from the FeeSplitter and holds them until the governor queues a movement. Every movement is time-delayed, capped, and observable on chain.</p>
+
+          <h2>Why a separate contract</h2>
+          <p>The Treasury already exists for senior-tranche operations. The reserve is separate to make its policy stricter. It has a hard cap on value moved per proposal (basis points of the asset balance), an execution delay that cannot be set below 1 day or above 14 days, a grace window after which a queued proposal expires unexecuted, and no emergency drain, no rescue function, and no <code>setGovernor</code>. The reserve cannot be unilaterally repointed.</p>
+
+          <h2>Constructor</h2>
+          <pre><code>constructor(
+  address _governor,
+  uint64  _executionDelay,    // 1 day &lt;= _ &lt;= 14 days
+  uint64  _executionGrace,    // 1 hour &lt;= _ &lt;= 30 days
+  uint16  _maxPerActionBps    // 0 &lt; _ &lt;= 10_000
+)</code></pre>
+
+          <h2>Lifecycle</h2>
+          <p>A proposal moves through these states.</p>
+          <ul>
+            <li><strong>Queued.</strong> Governor called <code>queue(asset, recipient, amount, memo)</code>. <code>recipient</code> must be a contract (<code>extcodesize &gt; 0</code>). <code>amount</code> is checked against the per-action cap at queue time.</li>
+            <li><strong>Executable.</strong> Current time &gt;= <code>queuedAt + executionDelay</code>. Governor can call <code>execute(id)</code>. The cap is re-checked at execute time to catch the case where the reserve balance dropped between queue and execute.</li>
+            <li><strong>Executed.</strong> Funds have been transferred. State is terminal.</li>
+            <li><strong>Cancelled.</strong> Governor called <code>cancel(id)</code> before execution. Terminal.</li>
+            <li><strong>Expired.</strong> Current time &gt; <code>queuedAt + executionDelay + executionGrace</code> and not yet executed. Anyone can call <code>expirePermissionless(id)</code> to mark it expired and emit <code>ProposalExpired</code>. Terminal.</li>
+          </ul>
+
+          <h2>Recipient must be a contract</h2>
+          <p>The <code>queue</code> function reverts if the recipient is an EOA (<code>extcodesize == 0</code>). This is deliberate. Reserve disbursements should land in known protocol modules, not externally-owned accounts. If a recipient is later self-destructed, the queued proposal still requires the cap re-check at execute time, which guards against accidental sends to dead addresses.</p>
+
+          <h2>Per-action cap</h2>
+          <p>The cap (<code>maxPerActionBps</code>) is denominated in basis points of the reserve&rsquo;s current balance of the same asset. For example, with <code>maxPerActionBps = 1000</code> (10%), a single proposal cannot move more than 10% of the current reserve balance of the requested asset.</p>
+          <p>The cap is enforced twice. At <code>queue()</code>, against the balance at that block. At <code>execute()</code>, against the balance at that block. This prevents an attacker who manages to queue a malicious proposal while the reserve is large from executing it after the reserve has refilled to several times its prior level.</p>
+
+          <h2>External surface</h2>
+          <pre><code>view  governor() returns (address)
+view  executionDelay() returns (uint64)
+view  executionGrace() returns (uint64)
+view  maxPerActionBps() returns (uint16)
+view  proposalCount() returns (uint256)
+view  proposals(uint256) returns (IERC20 asset, address recipient, uint256 amount, uint64 queuedAt, uint8 status, string memo)
+view  proposalState(uint256) returns (uint8)
+write queue(IERC20 asset, address recipient, uint256 amount, string memo) returns (uint256 id)
+write execute(uint256 id)
+write cancel(uint256 id)
+write expirePermissionless(uint256 id)
+event ProposalQueued(uint256 indexed id, address indexed asset, address indexed recipient, uint256 amount, string memo)
+event ProposalExecuted(uint256 indexed id)
+event ProposalCancelled(uint256 indexed id)
+event ProposalExpired(uint256 indexed id)</code></pre>
+
+          <h2>What it does not do</h2>
+          <ul>
+            <li>It does not have an emergency drain.</li>
+            <li>It does not have a <code>setGovernor</code>. Governance is set at deploy and never changes. If a new governance system is needed, it must be a new reserve contract with an explicit migration plan.</li>
+            <li>It does not have an upgrade path. It is a final, immutable artefact.</li>
+          </ul>
+
+          <h2>Suggested configuration at launch</h2>
+          <p>Indicative defaults (subject to governance and audit feedback): <code>executionDelay = 3 days</code>, <code>executionGrace = 7 days</code>, <code>maxPerActionBps = 500</code> (5%). These values are exposed live on the <a href="../stats.html">Transparency dashboard</a>.</p>
+
+          <blockquote>Delay is the cheapest insurance any protocol can buy.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transparency. ETHX Protocol.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="stats">
+  <div id="header-root"></div>
+
+  <main>
+    <section class="app-head">
+      <div class="container">
+        <span class="eyebrow">Transparency</span>
+        <h1>Every number is a chain read.</h1>
+        <p>No oracle, no off-chain aggregator. The page polls a public RPC every fifteen seconds and shows you what it found. Each address links to Etherscan.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="stat-grid">
+          <div class="stat-tile sage">
+            <span class="metric-label">ETHR supply</span>
+            <span class="metric-value" id="m-ethr-supply">—</span>
+            <span class="metric-hint">Senior tokens outstanding.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">sETHR TVL</span>
+            <span class="metric-value" id="m-sethr-tvl">—</span>
+            <span class="metric-hint">Senior vault under management.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">ETHX supply</span>
+            <span class="metric-value" id="m-ethx-supply">—</span>
+            <span class="metric-hint">Equity tokens outstanding.</span>
+          </div>
+          <div class="stat-tile">
+            <span class="metric-label">ETHX staked</span>
+            <span class="metric-value" id="m-ethx-staked">—</span>
+            <span class="metric-hint">Sitting in the rewards distributor.</span>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: var(--s-6);">
+          <div class="card sage">
+            <div class="card-header">
+              <div>
+                <span class="pill solid">Senior</span>
+                <h3 class="card-title" style="margin-top:10px;">ETHR and sETHR</h3>
+              </div>
+            </div>
+            <div class="row"><span class="row-label">Par (ETH per ETHR)</span><span class="row-value">0.01</span></div>
+            <div class="row"><span class="row-label">Total assets in vault</span><span class="row-value" id="s-assets">—</span></div>
+            <div class="row"><span class="row-label">Total shares</span><span class="row-value" id="s-shares">—</span></div>
+            <div class="row"><span class="row-label">Share price</span><span class="row-value" id="s-price">—</span></div>
+            <div class="row"><span class="row-label">Cooldown duration</span><span class="row-value" id="s-cool">—</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="pill">Equity</span>
+                <h3 class="card-title" style="margin-top:10px;">ETHX staking</h3>
+              </div>
+            </div>
+            <div class="row"><span class="row-label">Reward rate (per second)</span><span class="row-value" id="j-rate">—</span></div>
+            <div class="row"><span class="row-label">Rewards duration</span><span class="row-value" id="j-dur">—</span></div>
+            <div class="row"><span class="row-label">Period ends</span><span class="row-value" id="j-period">—</span></div>
+            <div class="row"><span class="row-label">Effective APR</span><span class="row-value" id="j-apr">—</span></div>
+            <div class="row"><span class="row-label">ETHX price per share</span><span class="row-value" id="j-pps">—</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: var(--s-5);">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Fee splitter</h3>
+              <p class="card-subtitle">Settled periodically on a fixed schedule. Your earned share accrues continuously and is claimed from the staking surface, not from here.</p>
+            </div>
+          </div>
+          <div class="row"><span class="row-label">Pending WETH in splitter</span><span class="row-value" id="f-pending">—</span></div>
+          <div class="row"><span class="row-label">Min distribute floor</span><span class="row-value" id="f-min">—</span></div>
+          <div class="row"><span class="row-label">Staking allocation</span><span class="row-value" id="f-bps">—</span></div>
+          <div class="row"><span class="row-label">Last settlement</span><span class="row-value" id="f-last">—</span></div>
+        </div>
+
+        <div class="card" style="margin-top: var(--s-5);">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Strategic reserve</h3>
+              <p class="card-subtitle">Time-locked treasury. Every proposal is visible on chain before it can execute.</p>
+            </div>
+          </div>
+          <div class="row"><span class="row-label">Governor</span><span class="row-value mono" id="r-gov">—</span></div>
+          <div class="row"><span class="row-label">Execution delay</span><span class="row-value" id="r-delay">—</span></div>
+          <div class="row"><span class="row-label">Execution grace</span><span class="row-value" id="r-grace">—</span></div>
+          <div class="row"><span class="row-label">Max per action</span><span class="row-value" id="r-cap">—</span></div>
+          <div class="row"><span class="row-label">Proposals total</span><span class="row-value" id="r-count">—</span></div>
+        </div>
+
+        <p class="text-faint mono" style="text-align: right; margin-top: var(--s-3); font-size: 12px;" id="last-update">—</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.stats = function () {
+      const { fmtToken, fmtPct, fmtDuration, fmtCountdown, fmtAddr } = window.STRC_FMT;
+      const YEAR = 365 * 24 * 3600;
+
+      document.getElementById('distribute-btn').onclick = async () => {
+        try { await window.STRC.actions.distributeFees(); window.STRC.state.refreshNow(); } catch {}
+      };
+
+      (async function loadStatic() {
+        const C = window.STRC_CONFIG.contracts;
+        if (C.sETHR) {
+          try {
+            const sethr = window.STRC.web3.contract('sETHR');
+            const d = await sethr.cooldownPeriod();
+            document.getElementById('s-cool').textContent = fmtDuration(Number(d));
+          } catch {}
+        }
+        if (C.FeeSplitter) {
+          try {
+            const fs = window.STRC.web3.contract('FeeSplitter');
+            const [sbps, obps, min] = await Promise.all([fs.stakingBps(), fs.opsBps(), fs.minDistribute()]);
+            const s = Number(sbps)/100, o = Number(obps)/100, r = 100 - s - o;
+            document.getElementById('f-bps').textContent = `${s.toFixed(0)}% staking · ${o.toFixed(0)}% ops · ${r.toFixed(0)}% reserve`;
+            document.getElementById('f-min').textContent = fmtToken(min, { suffix: 'WETH', precision: 6 });
+          } catch {}
+        }
+        if (C.StrategicReserve) {
+          try {
+            const r = window.STRC.web3.contract('StrategicReserve');
+            const [gov, delay, grace, cap] = await Promise.all([r.governor(), r.EXECUTION_DELAY(), r.EXECUTION_GRACE(), r.MAX_PER_ACTION_BPS()]);
+            const el = document.getElementById('r-gov');
+            el.textContent = fmtAddr(gov);
+            const url = window.STRC_CONFIG.explorer('address', gov);
+            if (url) el.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${fmtAddr(gov)}</a>`;
+            document.getElementById('r-delay').textContent = fmtDuration(Number(delay));
+            document.getElementById('r-grace').textContent = fmtDuration(Number(grace));
+            document.getElementById('r-cap').textContent   = (Number(cap)/100).toFixed(2) + '% of vault balance';
+          } catch {}
+        }
+      })();
+
+      function render(snap) {
+        const p = snap.protocol;
+        document.getElementById('m-ethr-supply').textContent = p.ethrSupply       != null ? fmtToken(p.ethrSupply,       { suffix: 'ETHR', precision: 2 }) : '—';
+        document.getElementById('m-sethr-tvl').textContent   = p.sethrTotalAssets != null ? fmtToken(p.sethrTotalAssets, { suffix: 'ETHR', precision: 2 }) : '—';
+        document.getElementById('m-ethx-supply').textContent = p.ethxSupply       != null ? fmtToken(p.ethxSupply,       { suffix: 'ETHX', precision: 2 }) : '—';
+        document.getElementById('m-ethx-staked').textContent = p.stakedTotal      != null ? fmtToken(p.stakedTotal,      { suffix: 'ETHX', precision: 2 }) : '—';
+
+        document.getElementById('s-assets').textContent = p.sethrTotalAssets != null ? fmtToken(p.sethrTotalAssets, { suffix: 'ETHR', precision: 4 }) : '—';
+        document.getElementById('s-shares').textContent = p.sethrTotalSupply != null ? fmtToken(p.sethrTotalSupply, { suffix: 'sETHR', precision: 4 }) : '—';
+        if (p.sethrTotalAssets != null && p.sethrTotalSupply != null && p.sethrTotalSupply > 0n) {
+          const price = (Number(p.sethrTotalAssets) / Number(p.sethrTotalSupply));
+          document.getElementById('s-price').textContent = price.toFixed(6) + ' ETHR per sETHR';
+        }
+
+        document.getElementById('j-rate').textContent = p.rewardRate      != null ? fmtToken(p.rewardRate, { suffix: 'WETH/s', precision: 10 }) : '—';
+        document.getElementById('j-dur').textContent  = p.rewardsDuration != null ? fmtDuration(Number(p.rewardsDuration)) : '—';
+        if (p.periodFinish != null) {
+          const left = Number(p.periodFinish) - Math.floor(Date.now()/1000);
+          document.getElementById('j-period').textContent = left > 0 ? fmtCountdown(left) : 'ended';
+        }
+        if (p.rewardRate != null && p.stakedTotal != null && p.stakedTotal > 0n) {
+          const apr = (Number(p.rewardRate) * YEAR / Number(p.stakedTotal)) * 100;
+          document.getElementById('j-apr').textContent = fmtPct(apr, { precision: 1 });
+        }
+        if (p.ethxNavUsd != null) {
+          document.getElementById('j-pps').textContent = '$' + fmtToken(p.ethxNavUsd, { precision: 4 });
+        }
+
+        if (p.feeAssetBal != null) document.getElementById('f-pending').textContent = fmtToken(p.feeAssetBal, { suffix: 'WETH', precision: 6 });
+        if (p.reserveProposals != null) document.getElementById('r-count').textContent = String(Number(p.reserveProposals));
+
+        if (snap.lastUpdated) {
+          document.getElementById('last-update').textContent =
+            'updated ' + new Date(snap.lastUpdated).toLocaleTimeString();
+        }
+      }
+      window.STRC.state.subscribe(render);
+      window.STRC.state.startStats();
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

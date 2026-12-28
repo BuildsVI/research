@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs · ETHX Protocol</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html" class="active">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">Documentation</span>
+          <h1>Read the protocol, not the marketing.</h1>
+          <p class="lead">These pages are the engineering and risk reference for ETHX Protocol. They are the source of truth for how the protocol behaves. If the app contradicts the docs, the docs are right and the app is the bug.</p>
+
+          <h2>Three paths through</h2>
+          <p>If you are an LP, depositor, or holder, start with the <a href="whitepaper.html">Whitepaper</a>, then <a href="yield.html">How yield works</a>, then <a href="risk.html">Risk disclosures</a>.</p>
+          <p>If you are an auditor or integrator, start with <a href="fee-splitter.html">Fee splitter</a>, then <a href="reserve.html">Strategic reserve</a>, then <a href="governance.html">Governance lifecycle</a>, then <a href="security.html">Security and audits</a>.</p>
+          <p>If you are reviewing risk or operational design, start with <a href="risk.html">Risk disclosures</a>, then <a href="security.html">Security and audits</a>, then the <a href="ai-review.html">Verification report</a>.</p>
+
+          <h2>Words we use the same way</h2>
+          <p>Senior always refers to ETHR and the sETHR vault. Junior always refers to ETHX and its staking contract. Par is the fixed ratio of 1&nbsp;ETHR to 0.01&nbsp;ETH enforced inside the ETHR contract. Splitter means the <code>FeeSplitter</code> contract. Reserve means the <code>StrategicReserve</code> contract. Governor means the multisig or contract that can queue actions on a timelocked surface.</p>
+
+          <h2>What this does not say</h2>
+          <p>These pages describe how the protocol behaves as designed. Audit reports may identify deviations, mitigations, or known issues. Always cross-reference with the latest report linked from <a href="security.html">Security and audits</a> before relying on a property described here.</p>
+
+          <blockquote>A protocol is not a promise. A protocol is a public, append-only set of rules you can read for yourself.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

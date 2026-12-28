@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/queries';
+const B = await projects();
+---
+<Base title="Builds" description="Protocols, smart contracts and applications, with code, architecture and live demos." current="builds">
+  <div class="wrap">
+    <div class="page-head"><div class="eyebrow">Builds</div><h1>Protocols, contracts & apps</h1><p class="lede">Each build includes its architecture, the full contract source and, where available, the live website.</p></div>
+    <div class="grid" style="padding-bottom:24px">{B.map(p=><ProjectCard p={p}/>)}</div>
+    <p class="fineprint">Source code is published for portfolio and research purposes. Deployment records, contract addresses and wallet information are intentionally not included.</p>
+  </div>
+</Base>

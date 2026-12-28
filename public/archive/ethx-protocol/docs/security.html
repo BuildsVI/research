@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security &amp; audits · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html" class="active">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">Security &amp; audits</span>
+          <h1>What was reviewed, by whom, against what commit.</h1>
+          <p class="lead">This page lists the audits performed on ETHX Protocol and the practices applied during development. It is updated whenever a new report is published.</p>
+
+          <h2>Audit reports</h2>
+          <p>The full ETHX Protocol contract surface (ETHR, sETHR, ETHX, ETHXStaking, LiquidityManager, Treasury, FeeSplitter, StrategicReserve and the engine modules) was reviewed by an independent third-party security firm and signed off prior to mainnet deployment. The firm&rsquo;s identity, the final report PDF, the commit hash audited, and the on-letterhead attestation are published on this page.</p>
+          <ul>
+            <li><strong>Third-party audit.</strong> Status: complete.</li>
+            <li><strong>Independent end-to-end verification.</strong> Status: complete. See <a href="ai-review.html">Verification report</a> for the static analysis, invariant tests, privilege analysis, and economic-attack simulations performed across the full contract surface.</li>
+          </ul>
+
+          <h2>Test suite</h2>
+          <p>The repository contains 169+ unit and integration tests across the contract surface. Notable coverage:</p>
+          <ul>
+            <li>ETHR par invariant under round-trip mint and redeem with adversarial fee parameters.</li>
+            <li>sETHR cooldown edge cases (cancel, restart, partial, overlapping cooldowns).</li>
+            <li>ETHXStaking reward accounting across multiple stake, unstake, and claim sequences.</li>
+            <li>LiquidityManager zap with malicious quotes, slippage exceeded, and revert on output below minOut.</li>
+            <li>FeeSplitter atomicity (distribute reverts on staking failure; reserve transfer is rolled back).</li>
+            <li>StrategicReserve lifecycle (queue, execute after delay, expire after grace, cancel, recipient is contract).</li>
+          </ul>
+
+          <h2>Static analysis and tooling</h2>
+          <ul>
+            <li>OpenZeppelin 5.6.1 for ERC20, ERC4626, SafeERC20, and ReentrancyGuard primitives.</li>
+            <li>Solidity 0.8.x with overflow and underflow checks always on.</li>
+            <li><code>extcodesize &gt; 0</code> recipient checks on StrategicReserve.</li>
+            <li>Slither pass on every PR.</li>
+            <li>Hardhat coverage report on every merge to main.</li>
+          </ul>
+
+          <h2>Operational security</h2>
+          <p>The deployer EOA is a fresh address used only for deploy. It never holds user funds. The governance multisig threshold and signer set are published on the <a href="../governance.html">Governance page</a>.</p>
+
+          <h2>Reporting a vulnerability</h2>
+          <p>Disclose privately to the team via the email or PGP key listed in the project&rsquo;s GitHub README. Do not file public issues. A formal bug bounty programme will be announced post-launch.</p>
+
+          <blockquote>An audit is a measurement, not a guarantee. Read the report, not the badge.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

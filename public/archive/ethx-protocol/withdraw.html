@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Withdraw and claim. ETHX Protocol.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="withdraw">
+  <div id="header-root"></div>
+
+  <main>
+    <section class="app-head">
+      <div class="container">
+        <span class="eyebrow">Withdraw and claim</span>
+        <h1>Exit cleanly. On your terms.</h1>
+        <p>Senior withdrawals from sETHR run through a cooldown so the remaining depositors are not surprised. Equity staking can be exited at any time, with rewards claimable in WETH.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="two-col">
+
+          <!-- SENIOR -->
+          <div class="card sage">
+            <div class="card-header">
+              <div>
+                <span class="pill solid">Senior</span>
+                <h3 class="card-title" style="margin-top:10px;">sETHR withdrawal</h3>
+                <p class="card-subtitle">Cooldown, then redeem.</p>
+              </div>
+            </div>
+
+            <div class="action-form" style="background: var(--surface); padding: var(--s-5); border-radius: var(--r-lg);">
+              <div class="amount-input">
+                <div class="amount-input-top">
+                  <span class="eyebrow">Shares to cool down</span>
+                  <button class="max-btn" id="w-max">Max</button>
+                </div>
+                <div class="amount-input-bottom">
+                  <input id="w-shares" type="text" inputmode="decimal" placeholder="0.0" />
+                  <span class="token-chip">sETHR</span>
+                </div>
+                <div class="amount-input-bottom" style="margin-top:6px;">
+                  <span id="w-bal-sethr">balance: —</span>
+                </div>
+              </div>
+
+              <div class="summary">
+                <div class="row"><span class="row-label">Current cooldown</span><span class="row-value" id="w-cd-status">—</span></div>
+                <div class="row"><span class="row-label">Cooldown duration</span><span class="row-value" id="w-cd-dur">—</span></div>
+                <div class="row"><span class="row-label">ETHR you will receive</span><span class="row-value" id="w-preview">—</span></div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap: wrap;">
+                <button class="btn btn-secondary" id="w-start-btn" data-requires-deploy>Start cooldown</button>
+                <button class="btn btn-ghost" id="w-cancel-btn" data-requires-deploy>Cancel</button>
+                <button class="btn btn-primary" id="w-redeem-btn" data-requires-deploy>Redeem after cooldown</button>
+              </div>
+
+              <div class="alert sage">
+                <span class="mono" style="opacity:.8;">i</span>
+                <div>During cooldown the shares stop earning vault yield but cannot be slashed. You can cancel and restart at any time.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EQUITY -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="pill">Equity</span>
+                <h3 class="card-title" style="margin-top:10px;">Unstake ETHX and claim</h3>
+                <p class="card-subtitle">Exit at any time.</p>
+              </div>
+            </div>
+
+            <div class="action-form">
+              <div class="amount-input">
+                <div class="amount-input-top">
+                  <span class="eyebrow">Unstake ETHX</span>
+                  <button class="max-btn" id="u-max">Max</button>
+                </div>
+                <div class="amount-input-bottom">
+                  <input id="u-ethx" type="text" inputmode="decimal" placeholder="0.0" />
+                  <span class="token-chip">ETHX</span>
+                </div>
+                <div class="amount-input-bottom" style="margin-top:6px;">
+                  <span id="u-bal-staked">staked: —</span>
+                </div>
+              </div>
+
+              <div class="summary">
+                <div class="row"><span class="row-label">Pending rewards</span><span class="row-value text-sage" id="u-rewards">—</span></div>
+                <div class="row"><span class="row-label">Effective APR</span><span class="row-value" id="u-apr">—</span></div>
+                <div class="row"><span class="row-label">Period ends</span><span class="row-value" id="u-period">—</span></div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap: wrap;">
+                <button class="btn btn-secondary" id="u-unstake-btn" data-requires-deploy>Unstake</button>
+                <button class="btn btn-primary" id="u-claim-btn" data-requires-deploy>Claim rewards</button>
+                <button class="btn btn-ghost" id="u-exit-btn" data-requires-deploy>Exit (unstake and claim)</button>
+              </div>
+
+              <div class="alert">
+                <span class="mono" style="opacity:.8;">i</span>
+                <div>Rewards stream in WETH from the FeeSplitter. You can claim at any time. Unclaimed rewards continue to accrue.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.withdraw = function () {
+      const { fmtToken, fmtCountdown, fmtDuration, fmtPct } = window.STRC_FMT;
+      const YEAR = 365 * 24 * 3600;
+
+      const elShares = document.getElementById('w-shares');
+      document.getElementById('w-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.sethrBalance) return;
+        elShares.value = fmtToken(u.sethrBalance, { precision: 6 }).replace(/,/g, '');
+      };
+      document.getElementById('w-start-btn').onclick = async () => {
+        try { await window.STRC.actions.startCooldown(elShares.value); window.STRC.state.refreshNow(); } catch {}
+      };
+      // The contract has no cancel primitive (cooldown burns shares + mints a
+      // ticket immediately). Hide the cancel button.
+      const cancelBtn = document.getElementById('w-cancel-btn');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+
+      document.getElementById('w-redeem-btn').onclick = async () => {
+        const u = window.STRC.state.snapshot().user;
+        const now = Math.floor(Date.now() / 1000);
+        const ready = (u.tickets || []).find(t => t.readyAt <= now && !t.claimed);
+        if (!ready) return window.STRC.ui.toast({ kind: 'warn', title: 'Nothing to claim', body: 'Start a cooldown and wait for it to mature.' });
+        try { await window.STRC.actions.claimCooldown(ready.id); window.STRC.state.refreshNow(); } catch {}
+      };
+
+      const elEthx = document.getElementById('u-ethx');
+      document.getElementById('u-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.stakedBalance) return;
+        elEthx.value = fmtToken(u.stakedBalance, { precision: 6 }).replace(/,/g, '');
+      };
+      document.getElementById('u-unstake-btn').onclick = async () => {
+        try { await window.STRC.actions.unstakeEthx(elEthx.value); window.STRC.state.refreshNow(); } catch {}
+      };
+      document.getElementById('u-claim-btn').onclick = async () => {
+        try { await window.STRC.actions.claimRewards(); window.STRC.state.refreshNow(); } catch {}
+      };
+      document.getElementById('u-exit-btn').onclick = async () => {
+        try { await window.STRC.actions.exitStaking(); window.STRC.state.refreshNow(); } catch {}
+      };
+
+      function render(snap) {
+        const p = snap.protocol, u = snap.user;
+        document.getElementById('w-bal-sethr').textContent  = 'balance: ' + (u.sethrBalance != null ? fmtToken(u.sethrBalance, { precision: 4 }) + ' sETHR' : '—');
+        document.getElementById('u-bal-staked').textContent = 'staked: '  + (u.stakedBalance != null ? fmtToken(u.stakedBalance, { precision: 4 }) + ' ETHX'  : '—');
+        document.getElementById('u-rewards').textContent    = u.earnedReward != null ? fmtToken(u.earnedReward, { precision: 6 }) + ' WETH' : '—';
+
+        const now = Math.floor(Date.now() / 1000);
+        const tickets = u.tickets || [];
+        const cdEl = document.getElementById('w-cd-status');
+        if (tickets.length === 0) {
+          cdEl.textContent = 'no active cooldown';
+        } else {
+          // Cooldown claims pay out ETHR (frozen at cooldown time).
+          cdEl.innerHTML = tickets.map(t => {
+            const amt = fmtToken(t.assets, { precision: 4 }) + ' ETHR';
+            const left = t.readyAt - now;
+            return left > 0
+              ? `#${t.id}: ${fmtCountdown(left)} · ${amt}`
+              : `#${t.id}: <span class="text-sage">Ready</span> · ${amt}`;
+          }).join('<br>');
+        }
+
+        if (window.STRC_CONFIG.contracts.sETHR && !document.getElementById('w-cd-dur').dataset.loaded) {
+          try {
+            const sethr = window.STRC.web3.contract('sETHR');
+            sethr.cooldownPeriod().then(d => {
+              const el = document.getElementById('w-cd-dur');
+              el.textContent = fmtDuration(Number(d));
+              el.dataset.loaded = '1';
+            }).catch(()=>{});
+          } catch {}
+        }
+
+        if (p.rewardRate != null && p.stakedTotal != null && p.stakedTotal > 0n) {
+          const apr = (Number(p.rewardRate) * YEAR / Number(p.stakedTotal)) * 100;
+          document.getElementById('u-apr').textContent = fmtPct(apr, { precision: 1 });
+        }
+        if (p.periodFinish != null) {
+          const left = Number(p.periodFinish) - now;
+          document.getElementById('u-period').textContent = left > 0 ? fmtCountdown(left) : 'ended';
+        }
+      }
+      window.STRC.state.subscribe(render);
+      window.STRC.state.startUser();
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

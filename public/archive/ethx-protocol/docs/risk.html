@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Risk disclosures · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html" class="active">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">Risk disclosures</span>
+          <h1>Risk, by design.</h1>
+          <p class="lead">ETHX Protocol is built around an honest two-tranche capital structure that names every risk in advance and engineers a specific response to each one. This page is the public catalogue of those risks and how the protocol is structured to absorb them. It is not exhaustive, and it is not legal, tax or investment advice. Read it once before you deposit, and the rest of the docs will make a lot more sense.</p>
+
+          <h2>Two tranches, two risk profiles &mdash; by choice</h2>
+          <p>The two tranches exist precisely so risk and reward sit on different shoulders. That is the feature, not a flaw. ETHR is the senior, par-stable side: the protocol enforces a 1&nbsp;ETHR&nbsp;:&nbsp;0.01&nbsp;ETH ratio on the redeem path while reserves are sufficient, so under normal operation depositors get a predictable instrument that just behaves like a dollar of ether. ETHX is the equity side: it earns the residual, and it is the side that absorbs losses first if the protocol&rsquo;s collateral or LP position underperforms. Picking the right tranche for your goals is itself part of the protocol&rsquo;s safety model.</p>
+          <p class="muted"><strong>Required disclosure.</strong> Under stress, if reserves are depleted by junior losses, ETHR redemption may be paused or rationed. ETHX bears first-loss risk on any underperformance of the protocol&rsquo;s collateral or LP position before it touches ETHR.</p>
+
+          <h2>Smart contract risk &mdash; minimised, never erased</h2>
+          <p>The contracts have been independently reviewed by an external security firm (see <a href="security.html">Security &amp; audits</a>), additionally verified end-to-end through static analysis, invariant testing, fuzzing, privilege analysis, reentrancy scans and economic-attack simulations (see <a href="ai-review.html">Verification report</a>), and they sit on top of OpenZeppelin 5.6.1 primitives with overflow checks, ReentrancyGuard and <code>extcodesize</code> recipient checks. That is roughly the strongest verification profile available to a DeFi launch today. It is also deliberately not a guarantee.</p>
+          <p class="muted"><strong>Required disclosure.</strong> No audit eliminates risk. Code paths to be aware of include: ETHR mint and redeem (handles native ETH), sETHR cooldown gating logic, FeeSplitter atomicity on <code>distribute()</code>, and StrategicReserve release logic. Bugs in any of these could lose funds permanently.</p>
+
+          <h2>Governance &mdash; bounded by the contracts themselves</h2>
+          <p>What we call the &ldquo;governor&rdquo; is not a person who can do whatever they want. It is a multisig address with a narrowly scoped role inside the contracts: it can adjust the small set of parameters the contracts explicitly allow (fee bps within hard-coded ranges, treasury cap, reward-rate window), and it can queue Strategic Reserve disbursements that are capped per action and subject to a 1&ndash;14 day execution delay. It cannot mint to itself, retarget any cash flow, drain the reserve, or change the redemption ratio. Every privileged action is queued, time-delayed and visible on chain before it can execute, so depositors who watch the queue have a structural defence window. ETHX&rsquo;s factory privilege and the LiquidityManager&rsquo;s LP-management privilege are scheduled for permanent renunciation post-launch, after which most of this surface goes away for good.</p>
+          <p class="muted"><strong>Required disclosure.</strong> Governance keys are held in a multisig (see <a href="../governance.html">Governance</a>). A multisig compromise is a material risk; the time-delay window is the depositor&rsquo;s structural defence against malicious queued actions.</p>
+
+          <h2>Oracle and pricing &mdash; no oracle, by design</h2>
+          <p>The core contracts depend on zero external oracles. ETHR is priced at par inside the contract. ETHX is priced by its own pool. sETHR uses the vault&rsquo;s <code>totalAssets / totalSupply</code>. That eliminates an entire class of attack vectors (oracle manipulation, oracle downtime, oracle drift) that has cost other protocols hundreds of millions of dollars.</p>
+          <p class="muted"><strong>Required disclosure.</strong> Removing oracles does not remove pool-manipulation risk on the ETHX side. A flash-loaned trade can move pool quotes within a single transaction. The LiquidityManager&rsquo;s minOut (slippage tolerance) protection is the defence; depositors should not disable it.</p>
+
+          <h2>Regulatory standing</h2>
+          <p>ETHX Protocol is a permissionless smart-contract system on Ethereum mainnet. It is not a regulated product. The contracts are public, the code paths are deterministic, and every state change is visible on chain.</p>
+          <p class="muted"><strong>Required disclosure.</strong> Holding ETHR, sETHR, or ETHX may have tax or legal consequences in your jurisdiction. The protocol does not provide tax, legal, or investment advice. You should consult a qualified professional in your jurisdiction before participating.</p>
+
+          <h2>Your decision, your funds</h2>
+          <p>The protocol gives you the maximum information any DeFi system can reasonably give you: source code, deployment addresses, an independent third-party audit, an end-to-end verification report, real-time on-chain state, and this page. From here the decision is yours. Choose the tranche that matches your view, verify every address on Etherscan before signing, and size your position to losses you can actually live with.</p>
+          <p class="muted"><strong>Required disclosure.</strong> Nothing on this page or anywhere else on this site is an offer, solicitation, or guarantee of yield. You are solely responsible for any decision to deposit, hold, stake or exit. Use only funds you can afford to lose.</p>
+
+          <blockquote>A protocol is not a promise. A protocol is a public, append-only set of rules you can read for yourself &mdash; and we wrote ours so you can.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

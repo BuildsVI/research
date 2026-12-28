@@ -1,0 +1,127 @@
+/* ============================================================
+   STRC on-chain — design tokens
+   Editorial fintech aesthetic: warm cream paper, electric senior
+   blue accent, amber junior accent, serif display, soft hairline
+   borders, paper shadows.
+
+   The sage-* variable names are preserved so existing class
+   names (.card.sage, .pill.sage, etc.) keep working. Their
+   values now hold the STRC senior-blue palette.
+   ============================================================ */
+
+:root {
+  /* ---------- Surfaces ---------- */
+  --bg:            #F4F2EC;   /* warm cream paper */
+  --bg-tint:       #EEEBE0;   /* tonal block */
+  --bg-strong:     #E5E1D2;   /* footer / CTA strip */
+  --surface:       #FFFFFF;   /* white card */
+  --surface-2:     #FBFAF5;   /* nested card / table head */
+  --line:          #E2DECD;   /* hairline border */
+  --line-strong:   #CDC6B2;   /* heavier divider */
+
+  /* ---------- Ink (deep navy, pairs with senior blue) ---------- */
+  --ink:           #14172E;   /* primary text */
+  --ink-2:         #3A3F5C;   /* secondary text */
+  --ink-3:         #6B6F85;   /* meta / captions */
+  --ink-mute:      #989CB0;   /* placeholder */
+  --ink-inverse:   #F4F1E8;   /* text on dark surfaces */
+
+  /* ---------- Brand: STRC senior blue ----------
+     (variable names kept as --sage-* for backward compat) */
+  --sage:          #2F3BE0;   /* electric senior blue, primary brand */
+  --sage-deep:     #1F2AB8;   /* hover / pressed / underline link */
+  --sage-soft:     #C2C7F4;   /* table column highlight */
+  --sage-mist:     #E6E9FB;   /* chip / sage-card background */
+  --sage-ink:      #161B5C;   /* deep blue text on sage-mist tint */
+  --sage-on:       #FFFFFF;   /* white text for use on solid --sage background */
+
+  /* ---------- Junior accent: STRC amber ---------- */
+  --amber:         #E0913C;   /* junior brand */
+  --amber-deep:    #B86F1F;   /* hover / pressed */
+  --amber-soft:    #F4D9B6;   /* light tint */
+  --amber-mist:    #FBEFE0;   /* chip background */
+  --amber-ink:     #3A1F00;   /* text on amber */
+
+  /* ---------- Secondary accents ----------
+     (--clay aliased to amber for backward compat) */
+  --clay:          #E0913C;
+  --clay-soft:     #FBEFE0;
+  --gold:          #B4912F;
+  --gold-soft:     #EFE2BD;
+  --berry:         #8E3A4E;
+  --berry-soft:    #F0D7DD;
+
+  /* ---------- Semantic ---------- */
+  --positive:      #1F2AB8;
+  --negative:      #8E3A4E;
+  --neutral:       #6B6F85;
+
+  /* ---------- Typography ---------- */
+  --font-display:  "Fraunces", "PP Editorial New", "Tiempos Headline",
+                   "Iowan Old Style", Georgia, serif;
+  --font-text:     "Inter", -apple-system, BlinkMacSystemFont,
+                   "Helvetica Neue", Arial, sans-serif;
+  --font-mono:     "JetBrains Mono", "IBM Plex Mono",
+                   ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-xs:    12px;
+  --fs-sm:    13.5px;
+  --fs-md:    15px;
+  --fs-lg:    17px;
+  --fs-xl:    20px;
+  --fs-2xl:   28px;
+  --fs-3xl:   40px;
+  --fs-4xl:   56px;
+  --fs-5xl:   80px;
+
+  --lh-tight:   1.06;
+  --lh-snug:    1.2;
+  --lh-base:    1.55;
+  --lh-loose:   1.7;
+
+  /* ---------- Radius ---------- */
+  --r-xs:   8px;
+  --r-sm:   12px;
+  --r-md:   18px;
+  --r-lg:   24px;
+  --r-xl:   32px;
+  --r-pill: 999px;
+
+  /* ---------- Spacing ---------- */
+  --s-1:  4px;
+  --s-2:  8px;
+  --s-3:  12px;
+  --s-4:  16px;
+  --s-5:  24px;
+  --s-6:  32px;
+  --s-7:  48px;
+  --s-8:  64px;
+  --s-9:  96px;
+  --s-10: 128px;
+
+  /* ---------- Shadows (soft, paper-like, blue-tinted) ---------- */
+  --shadow-card:   0 1px 0 rgba(20, 23, 46, 0.04),
+                   0 14px 28px -18px rgba(20, 23, 46, 0.18);
+  --shadow-pop:    0 1px 0 rgba(20, 23, 46, 0.06),
+                   0 24px 48px -22px rgba(20, 23, 46, 0.28);
+  --shadow-sage:   0 12px 28px -14px rgba(47, 59, 224, 0.42);
+  --shadow-amber:  0 12px 28px -14px rgba(184, 111, 31, 0.42);
+
+  /* ---------- Motion ---------- */
+  --ease:     cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast:   140ms;
+  --t-base:   220ms;
+  --t-slow:   420ms;
+
+  /* ---------- Layout ---------- */
+  --container:        1200px;
+  --container-narrow: 880px;
+  --container-wide:   1320px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

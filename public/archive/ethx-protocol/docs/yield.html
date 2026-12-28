@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How yield works · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html" class="active">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">How yield works</span>
+          <h1>A floor, then the upside.</h1>
+          <p class="lead">ETHX Protocol pays yield from two stacked layers: a base floor from Aave V3 lending on idle senior ETH, and a protocol-fee layer routed through one immutable splitter to two surfaces. There is no off-chain accounting, no rebasing, and no oracle dependency anywhere in the yield path.</p>
+
+          <h2>Layer one &mdash; the Aave floor</h2>
+          <p>Idle senior ETH inside the protocol is deposited into Aave V3 on a supply-only path through a dedicated adapter (<code>support/adapters/AaveV3Adapter.sol</code>). The adapter does not borrow, does not enter eMode, and never opens a position that can be liquidated. The accruing aETH yield is harvested and routed into the sETHR vault as part of its underlying assets. The effect is that sETHR has a base APY even when protocol fee volume is low; the Aave floor and the fee layer simply stack.</p>
+          <p>This layer is bounded by code: the adapter can only interact with the configured Aave V3 pool, the configured aWETH market, and nothing else. There is no path to a different protocol, a different market, or a leveraged position.</p>
+
+          <h2>Layer two &mdash; protocol fees</h2>
+          <p>On top of the Aave floor, the protocol generates revenue from three deterministic fee streams. All of them are denominated in WETH the moment they accrue.</p>
+          <ul>
+            <li><strong>Mint fee on ETHR.</strong> Charged on every ETH to ETHR conversion. Bounded by code; the current value is shown on the <a href="../mint.html">Mint</a> page.</li>
+            <li><strong>Redeem fee on ETHR.</strong> Charged on every ETHR to ETH conversion. Symmetric to the mint fee.</li>
+            <li><strong>LP swap fees.</strong> The LiquidityManager custodies a concentrated ETH and ETHX position. Trader swaps through that position generate fees in WETH.</li>
+          </ul>
+
+          <h2>How it is split</h2>
+          <p>All three streams land in <code>FeeSplitter</code> as WETH. When anyone calls <code>distribute()</code>, the splitter sends:</p>
+          <ul>
+            <li><code>stakingBps / 10_000</code> of the balance to the ETHX staking distributor via <code>notifyRewardAmount</code>;</li>
+            <li>the remainder to the StrategicReserve.</li>
+          </ul>
+          <p>The ratio is set in the FeeSplitter constructor and cannot be changed. Any frontend showing a different ratio is wrong.</p>
+
+          <h2>Senior yield (sETHR)</h2>
+          <p>The senior vault accrues yield from two sources stacked into the same share price. First, the Aave V3 adapter compounds its supply-only aETH yield into the vault&rsquo;s underlying balance continuously. Second, the Treasury periodically uses incoming WETH to buy ETHR at par (by sending ETH into the protocol) and deposits that ETHR into the sETHR vault as donated assets. Vault shares do not change, but each share now claims more underlying ETHR. Both layers show up as the same number on the frontend &mdash; one share price that just rises.</p>
+          <p>Withdrawals from sETHR are gated by a cooldown. The reason is simple: a depositor who anticipated a large donation could front-run it. The cooldown forces commitment.</p>
+
+          <h2>Junior yield (ETHX staking)</h2>
+          <p>The junior side uses a standard Synthetix staking pattern. The FeeSplitter calls <code>notifyRewardAmount(amount)</code> on the distributor, which spreads <code>amount</code> linearly over <code>rewardsDuration</code> seconds. Each staker earns:</p>
+          <pre><code>earned(user) = (user.stake * (rewardPerToken - userRewardPerTokenPaid)) / 1e18 + user.rewards</code></pre>
+          <p>where <code>rewardPerToken</code> is the cumulative reward per ETHX-second.</p>
+
+          <h2>APR calculation</h2>
+          <p>The frontend shows a live APR computed as:</p>
+          <pre><code>apr = (rewardRate * 31_536_000 / totalSupply) * 100</code></pre>
+          <p>This is a backward-looking estimate. Actual realised yield depends on the next time someone calls <code>distribute()</code>, the size of the pending fee balance, the split ratio, and the rewards duration (a longer duration smooths the stream).</p>
+
+          <h2>What the protocol does not promise</h2>
+          <p>It does not promise positive yield. If the LP underperforms and no fees accrue, yield is zero. It does not promise the senior vault grows monotonically; donations are a function of revenue. It does not promise that ETHX market price tracks NAV.</p>
+
+          <h2>Where to verify</h2>
+          <p>Every number behind the APR is on chain. See <a href="../stats.html">Transparency</a> for live reads, or query the contracts directly.</p>
+
+          <blockquote>If the yield can&rsquo;t be read on chain, it isn&rsquo;t yield. It&rsquo;s a story.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

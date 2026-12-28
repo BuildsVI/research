@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Governance lifecycle · ETHX Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="docs">
+  <div id="header-root"></div>
+  <main>
+    <div class="container">
+      <div class="docs-layout">
+        <aside class="docs-side">
+          <h4>Get started</h4>
+          <a href="index.html">Overview</a>
+          <a href="whitepaper.html">Whitepaper</a>
+          <a href="yield.html">How yield works</a>
+          <h4>Architecture</h4>
+          <a href="fee-splitter.html">Fee splitter</a>
+          <a href="reserve.html">Strategic reserve</a>
+          <a href="governance.html" class="active">Governance lifecycle</a>
+          <h4>Transparency</h4>
+          <a href="security.html">Security &amp; audits</a>
+          <a href="ai-review.html">Verification report</a>
+          <a href="risk.html">Risk disclosures</a>
+        </aside>
+
+        <article class="prose">
+          <span class="eyebrow">Governance lifecycle</span>
+          <h1>Queue. Wait. Execute. In public.</h1>
+          <p class="lead">ETHX Protocol uses a queue, delay, execute pattern for every parameter change and treasury movement. There is no instant governance, no off-chain bridge that bypasses the delay, and no admin shortcut.</p>
+
+          <h2>Surfaces under governance</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Contract</th><th>What governance controls</th><th>Path</th></tr></thead>
+              <tbody>
+                <tr><td>ETHR</td><td>mintFeeBps, redeemFeeBps, pause</td><td>Treasury queue, delay, execute</td></tr>
+                <tr><td>sETHR</td><td>cooldownDuration (within bounds)</td><td>Treasury queue, delay, execute</td></tr>
+                <tr><td>ETHX</td><td>(post-renounce: nothing)</td><td>none</td></tr>
+                <tr><td>ETHXStaking</td><td>rewardsDuration. rewardsDistributor is permanent.</td><td>Treasury queue, delay, execute</td></tr>
+                <tr><td>LiquidityManager</td><td>(post-renounce: nothing)</td><td>none</td></tr>
+                <tr><td>FeeSplitter</td><td>(no owner ever)</td><td>none</td></tr>
+                <tr><td>StrategicReserve</td><td>proposal queue, execute, cancel</td><td>StrategicReserve own lifecycle</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>The Treasury lifecycle</h2>
+          <p>The Treasury is the timelocked governance hub for the senior tranche. Every parameter change goes through five states.</p>
+          <ol>
+            <li><strong>Queue.</strong> Governor encodes a call <code>(target, value, data)</code> with a memo and calls <code>queueAction</code>. Emits <code>ActionQueued(actionId, ...)</code> with the ETA.</li>
+            <li><strong>Wait.</strong> Until <code>queuedAt + executionDelay</code> elapses the action cannot execute. During this window any stakeholder can examine the call and react. If a fee change is unacceptable, exit.</li>
+            <li><strong>Execute.</strong> Anyone, not just the governor, can call <code>executeAction(actionId)</code> after the delay. The Treasury performs the call atomically.</li>
+            <li><strong>Cancel.</strong> The governor can cancel a queued action before execution.</li>
+            <li><strong>Expire.</strong> If not executed before <code>queuedAt + executionDelay + executionGrace</code>, the action is permanently dead. Anyone can mark it expired.</li>
+          </ol>
+
+          <h2>The StrategicReserve lifecycle</h2>
+          <p>The StrategicReserve has its own, narrower governance with the same shape but more constraints. See <a href="reserve.html">Strategic reserve</a>.</p>
+
+          <h2>What governance cannot do</h2>
+          <p>Governance cannot mint new ETHX (ownership is renounced after launch). It cannot change the FeeSplitter&rsquo;s ratio or destinations (immutable, no owner). It cannot bypass the timelock on the StrategicReserve. It cannot move funds from the StrategicReserve to an EOA (<code>extcodesize &gt; 0</code> check at queue and execute). It cannot upgrade contracts. They are not upgradeable.</p>
+
+          <h2>Multisig signers and threshold</h2>
+          <p>The governor is a multisig contract (Safe). The signer set and threshold are published on the <a href="../governance.html">Governance page</a> after launch. A change to the signer set is itself a queueable Safe action and visible on chain.</p>
+
+          <h2>Pause functions</h2>
+          <p>ETHR mint and redeem can be paused independently. Pausing is a Treasury action and therefore subject to the same delay. There is no instant-pause backdoor.</p>
+          <p>Pausing redeem is the more impactful of the two. It temporarily removes the ability for ETHR holders to exit through the protocol. They can still trade on secondary markets. The Treasury delay gives holders time to react.</p>
+
+          <blockquote>Time is the safest governance vote there is.</blockquote>
+        </article>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/abi.js"></script>
+  <script src="../assets/js/format.js"></script>
+  <script src="../assets/js/web3.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/actions.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

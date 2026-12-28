@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Earn. Senior or equity. ETHX Protocol.</title>
+  <meta name="description" content="Earn senior yield in the sETHR vault, or zap straight into staked ETHX for the equity claim on protocol cash flow." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="earn">
+  <div id="header-root"></div>
+
+  <main>
+    <section class="app-head">
+      <div class="container">
+        <span class="eyebrow">Earn</span>
+        <h1>Pick a tranche, deposit, earn.</h1>
+        <p>Senior is paid first from protocol revenue. Equity earns the residual. Higher upside on the equity side, first loss exposure on the equity side. The mechanism is on chain in both cases.</p>
+        <div class="tabs app-tabs" role="tablist" aria-label="Earn target">
+          <button class="tab active" id="tab-junior" role="tab" aria-selected="true">Equity · ETHX</button>
+          <button class="tab" id="tab-senior" role="tab" aria-selected="false">Senior · sETHR</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="action-grid">
+          <div class="action-panel">
+            <div class="card">
+
+              <!-- EQUITY (ETHX) -->
+              <div id="panel-junior" class="action-form">
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You send</span>
+                    <button class="max-btn" id="zap-max">Max</button>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="zap-eth" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+                    <span class="token-chip">Ξ ETH</span>
+                  </div>
+                  <div class="amount-input-bottom" style="margin-top:6px;">
+                    <span id="bal-eth">balance: —</span>
+                  </div>
+                </div>
+
+                <div style="text-align:center; color: var(--ink-3); font-family: var(--font-display); font-style: italic;">zap and stake</div>
+
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You receive (staked)</span>
+                    <span class="text-muted mono" id="quote-status">—</span>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="zap-quote" type="text" placeholder="0.0" disabled />
+                    <span class="token-chip">sETHX</span>
+                  </div>
+                </div>
+
+                <div class="summary">
+                  <div class="row">
+                    <span class="row-label">Slippage tolerance</span>
+                    <span class="row-value"><span id="zap-slippage">0.50%</span> <button class="max-btn" id="slippage-edit" style="margin-left:8px;">Edit</button></span>
+                  </div>
+                  <div class="row"><span class="row-label">Min received</span><span class="row-value" id="zap-min">—</span></div>
+                  <div class="row"><span class="row-label">Action</span><span class="row-value">single tx: swap then stake</span></div>
+                </div>
+
+                <button class="btn btn-primary btn-lg btn-block" id="zap-btn" data-requires-deploy>
+                  Zap ETH into staked ETHX
+                </button>
+
+                <div class="alert sage">
+                  <span class="mono" style="opacity:.8;">i</span>
+                  <div>Your ETHX is staked atomically in the same transaction. Rewards accrue from the next block and are claimable on the Withdraw page.</div>
+                </div>
+              </div>
+
+              <!-- SENIOR (sETHR) -->
+              <div id="panel-senior" class="action-form hidden">
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">Deposit</span>
+                    <button class="max-btn" id="dep-max">Max</button>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="dep-ethr" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+                    <span class="token-chip">ETHR</span>
+                  </div>
+                  <div class="amount-input-bottom" style="margin-top:6px;">
+                    <span id="bal-ethr">balance: —</span>
+                  </div>
+                </div>
+
+                <div class="summary">
+                  <div class="row"><span class="row-label">Receive shares</span><span class="row-value" id="dep-shares">—</span></div>
+                  <div class="row"><span class="row-label">Vault APY</span><span class="row-value" id="dep-apy">—</span></div>
+                  <div class="row"><span class="row-label">Withdrawal cooldown</span><span class="row-value" id="dep-cool">—</span></div>
+                </div>
+
+                <button class="btn btn-primary btn-lg btn-block" id="dep-btn" data-requires-deploy>
+                  Deposit ETHR into sETHR
+                </button>
+
+                <div class="alert sage">
+                  <span class="mono" style="opacity:.8;">i</span>
+                  <div>Withdrawals require a cooldown. During cooldown your shares stop earning but cannot be slashed. You can cancel at any time.</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <aside class="action-side">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Your position</h3>
+              </div>
+              <div class="row"><span class="row-label">ETH</span><span class="row-value" id="pos-eth">—</span></div>
+              <div class="row"><span class="row-label">ETHR</span><span class="row-value" id="pos-ethr">—</span></div>
+              <div class="row"><span class="row-label">sETHR</span><span class="row-value" id="pos-sethr">—</span></div>
+              <div class="row"><span class="row-label">ETHX</span><span class="row-value" id="pos-ethx">—</span></div>
+              <div class="row"><span class="row-label">Staked ETHX</span><span class="row-value" id="pos-staked">—</span></div>
+              <div class="row"><span class="row-label">Pending rewards</span><span class="row-value text-sage" id="pos-rewards">—</span></div>
+              <div class="card-footer">
+                <a class="btn btn-ghost btn-sm" href="withdraw.html">Manage withdrawals</a>
+              </div>
+            </div>
+
+            <div class="card sage">
+              <h3 class="card-title" style="font-size:18px;">How rewards arrive</h3>
+              <p style="margin-top:8px;">
+                The ETHX staking contract is a Synthetix-style distributor. WETH fees collected by the protocol are pushed in by the FeeSplitter and stream linearly to stakers over the rewards duration.
+              </p>
+              <a class="btn btn-secondary btn-block" href="docs/yield.html" style="margin-top:14px;">How yield works</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.earn = function () {
+      const { fmtToken, fmtPct, parseUnits } = window.STRC_FMT;
+      const YEAR = 365 * 24 * 3600;
+
+      // ---- Tabs ----
+      const tabJ = document.getElementById('tab-junior');
+      const tabS = document.getElementById('tab-senior');
+      const panJ = document.getElementById('panel-junior');
+      const panS = document.getElementById('panel-senior');
+      function pickJ() { tabJ.classList.add('active'); tabJ.setAttribute('aria-selected','true'); tabS.classList.remove('active'); tabS.setAttribute('aria-selected','false'); panJ.classList.remove('hidden'); panS.classList.add('hidden'); }
+      function pickS() { tabS.classList.add('active'); tabS.setAttribute('aria-selected','true'); tabJ.classList.remove('active'); tabJ.setAttribute('aria-selected','false'); panS.classList.remove('hidden'); panJ.classList.add('hidden'); }
+      tabJ.onclick = pickJ; tabS.onclick = pickS;
+
+      // ---- Slippage ----
+      let slippageBps = window.STRC_CONFIG.defaults.slippageBps;
+      document.getElementById('slippage-edit').onclick = () => {
+        const v = prompt('Slippage % (0.10 to 5.00)', (slippageBps/100).toFixed(2));
+        const f = parseFloat(v);
+        if (!isFinite(f) || f < 0.05 || f > 5) return;
+        slippageBps = Math.round(f * 100);
+        document.getElementById('zap-slippage').textContent = (slippageBps/100).toFixed(2) + '%';
+        refreshQuote();
+      };
+
+      // ---- Live quote ----
+      let quoteTimer = null;
+      const elEth = document.getElementById('zap-eth');
+      const elQuote = document.getElementById('zap-quote');
+      const elMin = document.getElementById('zap-min');
+      const elQs = document.getElementById('quote-status');
+
+      async function refreshQuote() {
+        elQs.textContent = '—';
+        const v = elEth.value;
+        const C = window.STRC_CONFIG.contracts;
+        if (!v || !C.Quoter || !C.ETHX || !C.WETH) {
+          elQuote.value = ''; elMin.textContent = '—'; return;
+        }
+        try {
+          const inp = parseUnits(v, 18);
+          if (inp <= 0n) { elQuote.value = ''; elMin.textContent = '—'; return; }
+          elQs.textContent = 'quoting';
+          // Uniswap V3 QuoterV2 — quoteExactInputSingle is state-mutating; staticCall it.
+          const quoter = window.STRC.web3.contract('Quoter');
+          const res = await quoter.quoteExactInputSingle.staticCall({
+            tokenIn: C.WETH, tokenOut: C.ETHX, amountIn: inp,
+            fee: window.STRC_CONFIG.defaults.poolFee, sqrtPriceLimitX96: 0n,
+          });
+          const out = Array.isArray(res) ? res[0] : res.amountOut;
+          const bps = BigInt(slippageBps);
+          const min = (out * (10_000n - bps)) / 10_000n;
+          elQuote.value = fmtToken(out, { precision: 6 });
+          elMin.textContent = fmtToken(min, { suffix: 'ETHX', precision: 6 });
+          elQs.textContent = 'live';
+        } catch {
+          elQs.textContent = 'quote unavailable';
+          elQuote.value = '';
+        }
+      }
+      elEth.addEventListener('input', () => {
+        clearTimeout(quoteTimer);
+        quoteTimer = setTimeout(refreshQuote, 250);
+      });
+
+      document.getElementById('zap-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.ethBalance) return;
+        const RESERVE = 5_000_000_000_000_000n;
+        const left = u.ethBalance > RESERVE ? u.ethBalance - RESERVE : 0n;
+        elEth.value = fmtToken(left, { precision: 6 }).replace(/,/g, '');
+        refreshQuote();
+      };
+      document.getElementById('dep-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.ethrBalance) return;
+        document.getElementById('dep-ethr').value = fmtToken(u.ethrBalance, { precision: 6 }).replace(/,/g, '');
+        refreshDepositPreview();
+      };
+
+      const elDep = document.getElementById('dep-ethr');
+      let depTimer = null;
+      async function refreshDepositPreview() {
+        const v = elDep.value;
+        const sharesEl = document.getElementById('dep-shares');
+        if (!v || !window.STRC_CONFIG.contracts.sETHR) { sharesEl.textContent = '—'; return; }
+        try {
+          const sethr = window.STRC.web3.contract('sETHR');
+          const inp = parseUnits(v, 18);
+          if (inp <= 0n) { sharesEl.textContent = '—'; return; }
+          const out = await sethr.previewDeposit(inp);
+          sharesEl.textContent = fmtToken(out, { suffix: 'sETHR', precision: 6 });
+        } catch { sharesEl.textContent = '—'; }
+      }
+      elDep.addEventListener('input', () => {
+        clearTimeout(depTimer);
+        depTimer = setTimeout(refreshDepositPreview, 250);
+      });
+
+      document.getElementById('zap-btn').onclick = async () => {
+        try { await window.STRC.actions.zapStakeEthx(elEth.value, slippageBps); window.STRC.state.refreshNow(); } catch (e) {}
+      };
+      document.getElementById('dep-btn').onclick = async () => {
+        try { await window.STRC.actions.depositSethr(elDep.value); window.STRC.state.refreshNow(); } catch (e) {}
+      };
+
+      function render(snap) {
+        const p = snap.protocol, u = snap.user;
+        document.getElementById('bal-eth').textContent  = 'balance: ' + (u.ethBalance  != null ? fmtToken(u.ethBalance,  { precision: 4 }) + ' ETH'  : '—');
+        document.getElementById('bal-ethr').textContent = 'balance: ' + (u.ethrBalance != null ? fmtToken(u.ethrBalance, { precision: 4 }) + ' ETHR' : '—');
+        document.getElementById('pos-eth').textContent    = u.ethBalance    != null ? fmtToken(u.ethBalance,   { precision: 4 }) + ' ETH'   : '—';
+        document.getElementById('pos-ethr').textContent   = u.ethrBalance   != null ? fmtToken(u.ethrBalance,  { precision: 4 }) + ' ETHR'  : '—';
+        document.getElementById('pos-sethr').textContent  = u.sethrBalance  != null ? fmtToken(u.sethrBalance, { precision: 4 }) + ' sETHR' : '—';
+        document.getElementById('pos-ethx').textContent   = u.ethxBalance   != null ? fmtToken(u.ethxBalance,  { precision: 4 }) + ' ETHX'  : '—';
+        document.getElementById('pos-staked').textContent = u.stakedBalance != null ? fmtToken(u.stakedBalance,{ precision: 4 }) + ' ETHX'  : '—';
+        document.getElementById('pos-rewards').textContent= u.earnedReward  != null ? fmtToken(u.earnedReward, { precision: 6 }) + ' WETH'  : '—';
+
+        if (p.rewardRate != null && p.stakedTotal != null && p.stakedTotal > 0n) {
+          const apr = (Number(p.rewardRate) * YEAR / Number(p.stakedTotal)) * 100;
+          document.getElementById('dep-apy').textContent = fmtPct(apr, { precision: 1 });
+        }
+      }
+      window.STRC.state.subscribe(render);
+      window.STRC.state.startUser();
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

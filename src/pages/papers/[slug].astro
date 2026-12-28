@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { sectionName } from '../../data/sections';
+import { papers } from '../../data/queries';
+export async function getStaticPaths(){ return (await papers()).map(p=>({ params:{ slug:p.id }, props:{ p } })); }
+const { p } = Astro.props; const { Content } = await render(p);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title={p.data.title} description={p.data.summary} current={p.data.section}>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="eyebrow"><a href={`${base}/${p.data.section}/`} style="text-decoration:none">{sectionName(p.data.section)}</a></div>
+      <h1>{p.data.title}</h1><p class="lede">{p.data.summary}</p>
+      <div class="meta" style="margin-top:16px"><span>{p.data.date.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span>{p.data.tags.map((t:string)=><span class="tag">{t}</span>)}</div>
+      {p.data.pdf && <div class="btns"><a class="btn primary" href={p.data.pdf}>Read the PDF</a></div>}
+    </div>
+    <article class="prose"><Content /></article>
+  </div>
+</Base>

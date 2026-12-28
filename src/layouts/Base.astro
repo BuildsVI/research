@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+import { SECTIONS } from '../data/sections';
+interface Props { title?: string; description?: string; current?: string }
+const { title, description = SITE.description, current } = Astro.props;
+const full = title ? `${title} · ${SITE.title}` : SITE.title;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+  <meta name="robots" content="index,follow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <a class="brand" href={`${base}/`}>Research by <b>Javier Iri</b></a>
+    <nav class="main">
+      {SECTIONS.map(s => <a class={current===s.id?'on':''} href={`${base}/${s.id}/`}>{s.name.split(',')[0].split(' &')[0]}</a>)}
+      <a class={current==='builds'?'on':''} href={`${base}/builds/`}>Builds</a>
+    </nav>
+  </div></header>
+  <main>
+    {!isHome && <div class="wrap backbar"><a class="back" href={`${base}/`} data-back>← Back</a></div>}
+    <slot />
+  </main>
+  <footer><div class="wrap">
+    <span>© {new Date().getFullYear()} {SITE.short} · {SITE.location}</span>
+    <span>{SITE.github && <a href={SITE.github}>GitHub</a>} {SITE.linkedin && <a href={SITE.linkedin}>LinkedIn</a>}</span>
+  </div></footer>
+  <script is:inline>
+  (function () {
+    var KEY = 'rjiNav', st = null;
+    try { st = window.sessionStorage; st.setItem('_t', '1'); st.removeItem('_t'); } catch (e) { st = null; }
+    var here = location.href.split('#')[0];
+    function load() { try { return JSON.parse(st.getItem(KEY)) || []; } catch (e) { return []; } }
+    function save(s) { try { st.setItem(KEY, JSON.stringify(s.slice(-50))); } catch (e) {} }
+    if (st) {
+      var s = load(), n = s.length;
+      if (n && s[n - 1].u === here) { /* reload */ }
+      else if (n > 1 && s[n - 2].u === here) { s.pop(); }
+      else { s.push({ u: here, y: 0 }); }
+      save(s);
+      var restore = null;
+      try { restore = st.getItem(KEY + 'Y'); st.removeItem(KEY + 'Y'); } catch (e) {}
+      if (restore !== null) {
+        var y = +restore;
+        window.addEventListener('load', function () { window.scrollTo(0, y); });
+        window.scrollTo(0, y);
+      }
+      var remember = function () { var s = load(); if (s.length && s[s.length - 1].u === here) { s[s.length - 1].y = window.scrollY; save(s); } };
+      window.addEventListener('scroll', function () { clearTimeout(remember.t); remember.t = setTimeout(remember, 120); }, { passive: true });
+      window.addEventListener('pagehide', remember);
+      document.addEventListener('click', function (e) { if (e.target.closest('a')) remember(); }, true);
+    }
+    var btn = document.querySelector('[data-back]');
+    if (btn) btn.addEventListener('click', function (e) {
+      if (!st) return;
+      var s = load();
+      if (s.length > 1 && s[s.length - 1].u === here) {
+        e.preventDefault();
+        var prev = s[s.length - 2];
+        try { st.setItem(KEY + 'Y', String(prev.y || 0)); } catch (err) {}
+        location.href = prev.u;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

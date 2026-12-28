@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mint and redeem ETHR. ETHX Protocol.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body data-page="mint">
+  <div id="header-root"></div>
+
+  <main>
+    <section class="app-head">
+      <div class="container">
+        <span class="eyebrow">Senior tranche</span>
+        <h1>Mint and redeem ETHR at par.</h1>
+        <p>ETHR is the senior token. It is minted by sending ETH at a fixed ratio of one ETHR for 0.01 ETH, and is redeemable for ETH at any time, subject to a small fee.</p>
+        <div class="tabs app-tabs" role="tablist">
+          <button class="tab active" id="tab-mint">Mint</button>
+          <button class="tab" id="tab-redeem">Redeem</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="action-grid">
+          <div class="action-panel">
+            <div class="card">
+
+              <!-- MINT -->
+              <div id="panel-mint" class="action-form">
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You send</span>
+                    <button class="max-btn" id="m-max">Max</button>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="m-eth" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+                    <span class="token-chip">Ξ ETH</span>
+                  </div>
+                  <div class="amount-input-bottom" style="margin-top:6px;">
+                    <span id="m-bal-eth">balance: —</span>
+                  </div>
+                </div>
+
+                <div style="text-align:center; color: var(--ink-3); font-family: var(--font-display); font-style: italic;">becomes</div>
+
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You receive</span>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="m-ethr" type="text" disabled placeholder="0.0" />
+                    <span class="token-chip">ETHR</span>
+                  </div>
+                </div>
+
+                <div class="summary">
+                  <div class="row"><span class="row-label">Par</span><span class="row-value">1 ETHR = 0.01 ETH</span></div>
+                  <div class="row"><span class="row-label">Mint fee</span><span class="row-value" id="m-feebps">—</span></div>
+                  <div class="row"><span class="row-label">Net received</span><span class="row-value" id="m-net">—</span></div>
+                </div>
+
+                <button class="btn btn-primary btn-lg btn-block" id="m-btn" data-requires-deploy>Mint ETHR</button>
+              </div>
+
+              <!-- REDEEM -->
+              <div id="panel-redeem" class="action-form hidden">
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You redeem</span>
+                    <button class="max-btn" id="r-max">Max</button>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="r-ethr" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+                    <span class="token-chip">ETHR</span>
+                  </div>
+                  <div class="amount-input-bottom" style="margin-top:6px;">
+                    <span id="r-bal-ethr">balance: —</span>
+                  </div>
+                </div>
+
+                <div style="text-align:center; color: var(--ink-3); font-family: var(--font-display); font-style: italic;">becomes</div>
+
+                <div class="amount-input">
+                  <div class="amount-input-top">
+                    <span class="eyebrow">You receive</span>
+                  </div>
+                  <div class="amount-input-bottom">
+                    <input id="r-eth" type="text" disabled placeholder="0.0" />
+                    <span class="token-chip">Ξ ETH</span>
+                  </div>
+                </div>
+
+                <div class="summary">
+                  <div class="row"><span class="row-label">Redeem fee</span><span class="row-value" id="r-feebps">—</span></div>
+                  <div class="row"><span class="row-label">Net received</span><span class="row-value" id="r-net">—</span></div>
+                </div>
+
+                <button class="btn btn-secondary btn-lg btn-block" id="r-btn" data-requires-deploy>Redeem for ETH</button>
+
+                <div class="alert sage">
+                  <span class="mono" style="opacity:.8;">i</span>
+                  <div>Redemption is always on. Slippage is zero by design. You receive the par equivalent minus the redeem fee.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="action-side">
+            <div class="card sage">
+              <h3 class="card-title">Why mint ETHR?</h3>
+              <p style="margin-top:8px;">
+                ETHR is a senior credit claim against the protocol. You hold a fixed-ratio token, redeemable for ETH at par, that earns yield once staked.
+              </p>
+              <div class="divider"></div>
+              <h3 class="card-title" style="font-size:18px;">Earn more with ETHR</h3>
+              <p style="margin-top:8px;">
+                Stake your ETHR in the sETHR vault to receive senior yield. Withdrawals run through a short cooldown to protect remaining depositors.
+              </p>
+              <a class="btn btn-secondary btn-block" href="earn.html" style="margin-top:14px;">Deposit into sETHR</a>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:18px;">Need ETH first?</h3>
+              <p style="margin-top:8px; color: var(--ink-2);">Any wallet can hold ETHR. Bridge ETH from another chain or buy on a centralized exchange, then return here to mint.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/abi.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/web3.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/state.js"></script>
+
+  <script>
+    window.STRC_PAGE = window.STRC_PAGE || {};
+    window.STRC_PAGE.mint = function () {
+      const { fmtToken, parseUnits } = window.STRC_FMT;
+
+      const tM = document.getElementById('tab-mint');
+      const tR = document.getElementById('tab-redeem');
+      const pM = document.getElementById('panel-mint');
+      const pR = document.getElementById('panel-redeem');
+      tM.onclick = () => { tM.classList.add('active'); tR.classList.remove('active'); pM.classList.remove('hidden'); pR.classList.add('hidden'); };
+      tR.onclick = () => { tR.classList.add('active'); tM.classList.remove('active'); pR.classList.remove('hidden'); pM.classList.add('hidden'); };
+
+      let mintFeeBps = 0n;
+      let redeemFeeBps = 0n;
+
+      async function loadFees() {
+        if (!window.STRC_CONFIG.contracts.ETHR) return;
+        try {
+          const ethr = window.STRC.web3.contract('ETHR');
+          mintFeeBps   = await ethr.mintFeeBps();
+          redeemFeeBps = await ethr.redeemFeeBps();
+          document.getElementById('m-feebps').textContent = (Number(mintFeeBps)/100).toFixed(2) + '%';
+          document.getElementById('r-feebps').textContent = (Number(redeemFeeBps)/100).toFixed(2) + '%';
+        } catch { /* tolerate */ }
+      }
+      loadFees();
+
+      const elMEth = document.getElementById('m-eth');
+      const elMOut = document.getElementById('m-ethr');
+      const elMNet = document.getElementById('m-net');
+
+      let mintTimer = null;
+      async function recalcMint() {
+        const eth = parseUnits(elMEth.value || '0', 18);
+        if (eth <= 0n || !window.STRC_CONFIG.contracts.ETHR) { elMOut.value = ''; elMNet.textContent = '—'; return; }
+        try {
+          // Exact on-chain preview (ETHR out for `eth` WETH-in, net of mint fee).
+          const ethr = window.STRC.web3.contract('ETHR');
+          const net = await ethr.quoteMint(eth);
+          elMOut.value = fmtToken(net, { precision: 4 });
+          elMNet.textContent = fmtToken(net, { suffix: 'ETHR', precision: 4 });
+        } catch { elMOut.value = ''; elMNet.textContent = '—'; }
+      }
+      elMEth.addEventListener('input', () => { clearTimeout(mintTimer); mintTimer = setTimeout(recalcMint, 250); });
+
+      const elREthr = document.getElementById('r-ethr');
+      const elROut  = document.getElementById('r-eth');
+      const elRNet  = document.getElementById('r-net');
+
+      let redeemTimer = null;
+      async function recalcRedeem() {
+        const ethr = parseUnits(elREthr.value || '0', 18);
+        if (ethr <= 0n || !window.STRC_CONFIG.contracts.ETHR) { elROut.value = ''; elRNet.textContent = '—'; return; }
+        try {
+          // Exact on-chain preview (WETH/ETH out for `ethr` ETHR-in at RV, net of fee).
+          const c = window.STRC.web3.contract('ETHR');
+          const net = await c.quoteRedeem(ethr);
+          elROut.value = fmtToken(net, { precision: 6 });
+          elRNet.textContent = fmtToken(net, { suffix: 'ETH', precision: 6 });
+        } catch { elROut.value = ''; elRNet.textContent = '—'; }
+      }
+      elREthr.addEventListener('input', () => { clearTimeout(redeemTimer); redeemTimer = setTimeout(recalcRedeem, 250); });
+
+      document.getElementById('m-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.ethBalance) return;
+        const RESERVE = 5_000_000_000_000_000n;
+        const left = u.ethBalance > RESERVE ? u.ethBalance - RESERVE : 0n;
+        elMEth.value = fmtToken(left, { precision: 6 }).replace(/,/g, '');
+        recalcMint();
+      };
+      document.getElementById('r-max').onclick = () => {
+        const u = window.STRC.state.snapshot().user;
+        if (!u.ethrBalance) return;
+        elREthr.value = fmtToken(u.ethrBalance, { precision: 6 }).replace(/,/g, '');
+        recalcRedeem();
+      };
+
+      document.getElementById('m-btn').onclick = async () => {
+        try { await window.STRC.actions.mintEthr(elMEth.value); window.STRC.state.refreshNow(); } catch (e) {}
+      };
+      document.getElementById('r-btn').onclick = async () => {
+        try { await window.STRC.actions.redeemEthr(elREthr.value); window.STRC.state.refreshNow(); } catch (e) {}
+      };
+
+      function render(snap) {
+        const u = snap.user;
+        document.getElementById('m-bal-eth').textContent  = 'balance: ' + (u.ethBalance  != null ? fmtToken(u.ethBalance,  { precision: 4 }) + ' ETH'  : '—');
+        document.getElementById('r-bal-ethr').textContent = 'balance: ' + (u.ethrBalance != null ? fmtToken(u.ethrBalance, { precision: 4 }) + ' ETHR' : '—');
+      }
+      window.STRC.state.subscribe(render);
+      window.STRC.state.startUser();
+    };
+  </script>
+  <script src="assets/js/main.js"></script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>

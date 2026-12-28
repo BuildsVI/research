@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="styles.css">
+<script src="_ds_bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<style>
+  body { margin: 0; background: #f3f2f2; }
+  a { color: #006a22; text-decoration: none; }
+  a:hover { color: #00a12b; }
+  ::selection { background: color-mix(in srgb, #00a12b 26%, transparent); }
+  :focus-visible { outline: 2px solid #00a12b; outline-offset: 2px; }
+  @keyframes dcFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes dcDraw { from { stroke-dashoffset: 24000; } to { stroke-dashoffset: 0; } }
+  @keyframes dcArea { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dcBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  @keyframes dcPulse { 0% { r: 4; opacity: 1; } 70% { r: 13; opacity: 0; } 100% { r: 13; opacity: 0; } }
+  @keyframes dcPop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes dcSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+</style>
+</helmet>
+
+<div style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); overflow-x: hidden; --color-accent: #00a12b; --color-accent-2: #00a12b; --color-accent-100: #e8f7ec; --color-accent-200: #c6ecd1; --color-accent-300: #8fdaa8; --color-accent-400: #45c471; --color-accent-500: #00b53f; --color-accent-600: #008b2c; --color-accent-700: #006a22; --color-accent-800: #08491c; --color-accent-900: #0b3016; --color-accent-2-100: #e8f7ec; --color-accent-2-200: #c6ecd1; --color-accent-2-300: #8fdaa8; --color-accent-2-400: #45c471; --color-accent-2-500: #00b53f; --color-accent-2-600: #008b2c; --color-accent-2-700: #006a22; --color-accent-2-800: #08491c; --color-accent-2-900: #0b3016;">
+
+  <header style="position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--color-surface) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 13%, transparent);">
+    <div style="max-width: 1320px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 28px; height: 56px;">
+      <div style="display: flex; align-items: center; gap: 11px; cursor: pointer; flex: none;" onClick="{{ goHome }}">
+        <div style="width: 20px; height: 20px; background: var(--color-accent); position: relative; flex: none;">
+          <div style="position: absolute; left: 0; bottom: 0; width: 10px; height: 10px; background: var(--color-surface);"></div>
+        </div>
+        <div style="font-family: var(--font-heading); font-weight: 800; font-size: 16px; letter-spacing: -0.015em; line-height: 1;">DualCurve</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 14px; flex: none;">
+        <div style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: color-mix(in srgb, var(--color-text) 60%, transparent); white-space: nowrap;">
+          <span style="width: 6px; height: 6px; background: var(--color-accent); animation: dcBlink 2.4s ease-in-out infinite; flex: none;"></span>
+          <span>{{ blockLabel }}</span>
+        </div>
+        <button class="btn btn-primary" onClick="{{ toggleWallet }}" style="justify-content: center; font-size: 13px; padding: 9px 16px; white-space: nowrap;">{{ walletLabel }}</button>
+      </div>
+    </div>
+
+    <div style="max-width: 1320px; margin: 0 auto; padding: 0 32px;">
+      <nav style="display: flex; align-items: stretch; flex-wrap: wrap; gap: 0 4px; margin-bottom: -1px;">
+        <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="8">
+          <div onClick="{{ item.go }}" style="display: flex; align-items: center; padding: 11px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: color 0.16s ease; border-bottom: 2px solid {{ item.mark }}; color: {{ item.tint }};" style-hover="color: var(--color-text);">{{ item.label }}</div>
+        </sc-for>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="animation: dcFade 0.45s ease both;">
+
+      <div style="max-width: 1320px; margin: 0 auto; padding: 72px 32px 0;">
+        <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: start;">
+          <div>
+            <h1 style="font-size: clamp(42px, 4.8vw, 68px); line-height: 1; letter-spacing: -0.035em; margin: 0 0 24px; max-width: 16ch;">Every swap pays the holders who stayed.</h1>
+            <p style="font-size: 17px; line-height: 1.55; max-width: 54ch; margin: 0 0 32px; color: color-mix(in srgb, var(--color-text) 72%, transparent);">DualCurve takes {{ feePct }}% of the ETH leg on every trade through its Uniswap v4 hook and routes it into two distribution curves. One pays the top {{ smallTopN }} holders every {{ smallThreshold }} ETH; the other opens a Merkle round for the top 20 every {{ largeThreshold }} ETH. No treasury, no emissions, no governance token.</p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onClick="{{ goSwap }}" style="justify-content: center; padding: 13px 24px; font-size: 15px;">Buy DCRV</button>
+              <button class="btn btn-secondary" onClick="{{ goMechanism }}" style="justify-content: center; padding: 13px 24px; font-size: 15px;">How it works</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <sc-for list="{{ curveCards }}" as="c" hint-placeholder-count="2">
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px;">
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+                  <div style="display: flex; align-items: center; gap: 9px;">
+                    <span style="width: 9px; height: 9px; background: {{ c.dot }}; flex: none;"></span>
+                    <span style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px;">{{ c.name }}</span>
+                  </div>
+                  <span style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">{{ c.who }}</span>
+                </div>
+                <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px;">
+                  <span style="font-family: var(--font-heading); font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{ c.accum }}</span>
+                  <span style="font-size: 14px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">/ {{ c.ceiling }} ETH</span>
+                </div>
+                <div style="height: 8px; background: color-mix(in srgb, var(--color-text) 9%, transparent); position: relative; overflow: hidden;">
+                  <div style="position: absolute; inset: 0 auto 0 0; background: {{ c.dot }}; transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); width: {{ c.bar }};"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 11px; font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">
+                  <span>{{ c.pct }}% to next {{ c.verb }}</span>
+                  <span>{{ c.eta }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-width: 1320px; margin: 0 auto; padding: 48px 32px 0;">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <sc-for list="{{ heroStats }}" as="s" hint-placeholder-count="4">
+            <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+              <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent); margin-bottom: 12px;">{{ s.label }}</div>
+              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 29px; line-height: 1; letter-spacing: -0.028em; font-variant-numeric: tabular-nums;">{{ s.value }}</div>
+              <div style="font-size: 12px; margin-top: 9px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ s.note }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="max-width: 1320px; margin: 0 auto; padding: 72px 32px 0;">
+        <div style="max-width: 62ch; margin-bottom: 28px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">Accumulation</div>
+          <h2 style="font-size: 34px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 14px;">Two curves, one fee stream.</h2>
+          <p style="font-size: 15.5px; line-height: 1.6; margin: 0; color: color-mix(in srgb, var(--color-text) 70%, transparent);">Both curves fill from the same fees and empty the same way. The only difference is the height of the ceiling, which is what makes one pay constantly and the other pay rarely and large.</p>
+        </div>
+
+        <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px 20px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 22px;">
+            <div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 5px;">Cumulative fees captured</div>
+              <div style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">Every taxed swap since the pool was initialised</div>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 10px;">
+              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{ feesTotal }}</span>
+              <span style="font-size: 14px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">ETH · {{ feesUsd }}</span>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 62px 1fr;">
+            <div style="display: flex; flex-direction: column; justify-content: space-between; padding: 0 12px 26px 0; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 45%, transparent);">
+              <sc-for list="{{ cum.yLabels }}" as="y" hint-placeholder-count="4">
+                <span>{{ y }}</span>
+              </sc-for>
+            </div>
+            <div>
+              <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="width: 100%; height: 214px; display: block;">
+                <sc-for list="{{ cum.grid }}" as="g" hint-placeholder-count="3">
+                  <line x1="0" y1="{{ g }}" x2="1000" y2="{{ g }}" stroke="color-mix(in srgb, var(--color-text) 8%, transparent)" stroke-width="1"></line>
+                </sc-for>
+                <path d="{{ cum.area }}" fill="color-mix(in srgb, var(--color-accent) 11%, transparent)" style="animation: dcArea 1.4s ease 0.35s both;"></path>
+                <path d="{{ cum.line }}" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="24000" style="animation: dcDraw 2.6s ease-out 0.1s both;"></path>
+                <line x1="0" y1="186" x2="1000" y2="186" stroke="color-mix(in srgb, var(--color-text) 16%, transparent)" stroke-width="1"></line>
+                <circle cx="998" cy="{{ cum.nowY }}" r="4" fill="var(--color-accent)" style="animation: dcPop 0.4s ease 2.5s both;"></circle>
+                <circle cx="998" cy="{{ cum.nowY }}" r="4" fill="none" stroke="var(--color-accent)" stroke-width="1.5" style="animation: dcPulse 2.6s ease-out 2.6s infinite;"></circle>
+              </svg>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: color-mix(in srgb, var(--color-text) 45%, transparent); margin-top: 9px;">
+                <sc-for list="{{ cum.xLabels }}" as="x" hint-placeholder-count="6">
+                  <span>{{ x }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <sc-for list="{{ charts }}" as="c" hint-placeholder-count="2">
+            <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px 20px;">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 6px;">
+                <div style="display: flex; align-items: center; gap: 9px;">
+                  <span style="width: 9px; height: 9px; background: {{ c.stroke }}; flex: none;"></span>
+                  <span style="font-family: var(--font-heading); font-weight: 700; font-size: 15px;">{{ c.name }}</span>
+                </div>
+                <span style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ c.window }}</span>
+              </div>
+              <div style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 58%, transparent); margin-bottom: 20px;">{{ c.sub }}</div>
+              <div style="display: grid; grid-template-columns: 58px 1fr;">
+                <div style="display: flex; flex-direction: column; justify-content: space-between; padding: 0 12px 26px 0; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 45%, transparent);">
+                  <sc-for list="{{ c.yLabels }}" as="y" hint-placeholder-count="3">
+                    <span>{{ y }}</span>
+                  </sc-for>
+                </div>
+                <div>
+                  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="width: 100%; height: 190px; display: block;">
+                    <path d="{{ c.area }}" fill="{{ c.fill }}" style="animation: dcArea 1.3s ease 0.4s both;"></path>
+                    <path d="{{ c.line }}" fill="none" stroke="{{ c.stroke }}" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="24000" style="animation: dcDraw 2.8s ease-out 0.15s both;"></path>
+                    <line x1="0" y1="{{ c.thrY }}" x2="1000" y2="{{ c.thrY }}" stroke="color-mix(in srgb, var(--color-text) 38%, transparent)" stroke-width="1.2" stroke-dasharray="6 5"></line>
+                    <sc-for list="{{ c.marks }}" as="m" hint-placeholder-count="6">
+                      <circle cx="{{ m.x }}" cy="{{ m.y }}" r="3" fill="{{ c.stroke }}" style="animation: dcPop 0.4s ease 2.6s both;"></circle>
+                    </sc-for>
+                    <line x1="0" y1="186" x2="1000" y2="186" stroke="color-mix(in srgb, var(--color-text) 16%, transparent)" stroke-width="1"></line>
+                    <circle cx="996" cy="{{ c.nowY }}" r="4" fill="{{ c.stroke }}" style="animation: dcPop 0.4s ease 2.7s both;"></circle>
+                    <circle cx="996" cy="{{ c.nowY }}" r="4" fill="none" stroke="{{ c.stroke }}" stroke-width="1.5" style="animation: dcPulse 2.6s ease-out 2.8s infinite;"></circle>
+                  </svg>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: color-mix(in srgb, var(--color-text) 45%, transparent); margin-top: 9px;">
+                    <sc-for list="{{ c.xLabels }}" as="x" hint-placeholder-count="4">
+                      <span>{{ x }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+                <sc-for list="{{ c.facts }}" as="f" hint-placeholder-count="3">
+                  <div>
+                    <div style="font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 6px;">{{ f.k }}</div>
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 17px; letter-spacing: -0.015em; font-variant-numeric: tabular-nums;">{{ f.v }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="max-width: 1320px; margin: 0 auto; padding: 72px 32px 0;">
+        <div style="max-width: 58ch; margin-bottom: 28px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">The path of one fee</div>
+          <h2 style="font-size: 34px; line-height: 1.05; letter-spacing: -0.03em; margin: 0;">Five steps, all on-chain.</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;">
+          <sc-for list="{{ flowSteps }}" as="f" hint-placeholder-count="5">
+            <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px 22px; transition: border-color 0.2s ease, transform 0.2s ease;" style-hover="border-color: var(--color-accent); transform: translateY(-3px);">
+              <div style="width: 26px; height: 26px; background: var(--color-accent-100); color: var(--color-accent-800); font-family: var(--font-heading); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">{{ f.n }}</div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15.5px; line-height: 1.25; margin-bottom: 10px;">{{ f.title }}</div>
+              <div style="font-size: 13px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 68%, transparent);">{{ f.body }}</div>
+              <div style="font-size: 11.5px; margin-top: 14px; color: color-mix(in srgb, var(--color-text) 45%, transparent);">{{ f.src }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="max-width: 1320px; margin: 0 auto; padding: 72px 32px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px;">
+            <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 20px;">Protocol parameters</div>
+            <sc-for list="{{ paramRows }}" as="p" hint-placeholder-count="9">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);">
+                <span style="font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 68%, transparent);">{{ p.k }}</span>
+                <span style="font-family: var(--font-heading); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;">{{ p.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px;">Live fee feed</div>
+              <div style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+                <span style="width: 6px; height: 6px; background: var(--color-accent); animation: dcBlink 2.4s ease-in-out infinite; flex: none;"></span>
+                Streaming
+              </div>
+            </div>
+            <sc-for list="{{ feed }}" as="e" hint-placeholder-count="7">
+              <div style="display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent); animation: dcPop 0.35s ease both;">
+                <span style="font-size: 11px; font-weight: 600; color: {{ e.tint }};">{{ e.kind }}</span>
+                <span style="font-size: 13px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ e.addr }}</span>
+                <span style="font-family: var(--font-heading); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums;">{{ e.amount }}</span>
+              </div>
+            </sc-for>
+            <div style="font-size: 11.5px; margin-top: 14px; color: color-mix(in srgb, var(--color-text) 48%, transparent);">Indexed from DualCurveHook.HookFeeCollected.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 88px; background: var(--color-accent-800); color: var(--color-bg); position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; bottom: 0; width: 38%; background: linear-gradient(90deg, transparent, color-mix(in srgb, #ffffff 9%, transparent), transparent); animation: dcSweep 7s ease-in-out infinite;"></div>
+        <div style="max-width: 1320px; margin: 0 auto; padding: 88px 32px; position: relative;">
+          <div style="font-size: 12.5px; font-weight: 600; opacity: 0.72; margin-bottom: 22px;">Ownership renounced · 5 of 7 contracts</div>
+          <h2 style="font-size: clamp(36px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.035em; margin: 0 0 26px; max-width: 24ch; color: var(--color-bg);">The parameters cannot be changed. Not by us, not by anyone.</h2>
+          <p style="font-size: 16px; line-height: 1.6; max-width: 58ch; margin: 0 0 32px; opacity: 0.86;">Token, hook, router and both snapshot managers have no owner. The only retained admin function is an inactivity valve on the distributors, reachable solely after three days without a single deposit, which any swap resets.</p>
+          <button class="btn" onClick="{{ goDocs }}" style="background: var(--color-bg); color: var(--color-accent-800); justify-content: center; padding: 13px 24px; font-size: 15px;">Read the security model</button>
+        </div>
+      </div>
+
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDash }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; margin-bottom: 32px;">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">Position</div>
+            <h1 style="font-size: 40px; letter-spacing: -0.032em; margin: 0 0 10px;">Your standing in the ranking.</h1>
+            <p style="font-size: 14.5px; margin: 0; color: color-mix(in srgb, var(--color-text) 65%, transparent);">Rewards are computed from your balance at snapshot time, not at claim time.</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onClick="{{ goLb }}" style="justify-content: center; padding: 11px 18px;">Leaderboard</button>
+            <button class="btn btn-primary" onClick="{{ goClaim }}" style="justify-content: center; padding: 11px 18px;">Claim {{ claimRoundLabel }}</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;">
+          <sc-for list="{{ dashStats }}" as="d" hint-placeholder-count="5">
+            <div style="background: {{ d.bg }}; border: 1px solid {{ d.border }}; padding: 22px 24px;">
+              <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent); margin-bottom: 12px;">{{ d.label }}</div>
+              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 27px; line-height: 1.05; letter-spacing: -0.028em; font-variant-numeric: tabular-nums; color: {{ d.tint }};">{{ d.value }}</div>
+              <div style="font-size: 12px; margin-top: 9px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ d.note }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-top: 16px;">
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px;">
+            <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 20px;">Next SmallCurve push</div>
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;">
+              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 38px; line-height: 1; letter-spacing: -0.032em; font-variant-numeric: tabular-nums;">{{ smallAccum }}</span>
+              <span style="font-size: 15px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">/ {{ smallThreshold }} ETH · {{ smallPct }}%</span>
+            </div>
+            <div style="height: 10px; background: color-mix(in srgb, var(--color-text) 9%, transparent); position: relative; overflow: hidden; margin-bottom: 24px;">
+              <div style="position: absolute; inset: 0 auto 0 0; background: var(--color-accent); transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1); width: {{ smallBar }};"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+              <div>
+                <div style="font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 7px;">Your projected share</div>
+                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums;">{{ me.est }}</div>
+              </div>
+              <div>
+                <div style="font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 7px;">Eligibility</div>
+                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 20px; color: var(--color-accent-700);">Passed</div>
+              </div>
+            </div>
+            <p style="font-size: 12.5px; line-height: 1.6; margin: 20px 0 0; color: color-mix(in srgb, var(--color-text) 58%, transparent);">Held {{ me.held }}, above the 300-block minimum. Your balance must stay at or above 0.1% of supply through the snapshot to receive the push.</p>
+          </div>
+
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 28px;">
+            <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 18px;">Your reward history</div>
+            <div style="display: grid; grid-template-columns: 82px 1fr auto auto; gap: 14px; padding-bottom: 11px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+              <span>Round</span><span>Curve</span><span>Your share</span><span>When</span>
+            </div>
+            <sc-for list="{{ rounds }}" as="r" hint-placeholder-count="8">
+              <div style="display: grid; grid-template-columns: 82px 1fr auto auto; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent); font-size: 13px; transition: background 0.15s ease;" style-hover="background: color-mix(in srgb, var(--color-accent) 5%, transparent);">
+                <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums;">{{ r.id }}</span>
+                <span style="font-size: 11.5px; color: var(--color-accent-700);">{{ r.curve }}</span>
+                <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums;">{{ r.myShare }}</span>
+                <span style="font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ r.when }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isSwap }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: start;">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">Official pool · Uniswap v4</div>
+            <h1 style="font-size: 40px; letter-spacing: -0.032em; margin: 0 0 18px; max-width: 17ch;">Trade ETH against DCRV.</h1>
+            <p style="font-size: 15.5px; line-height: 1.6; max-width: 50ch; margin: 0 0 32px; color: color-mix(in srgb, var(--color-text) 70%, transparent);">The {{ feePct }}% hook fee applies to the ETH leg only: taken from your input on a buy, from your output on a sell. It is never held: the hook forwards it to the router inside the same transaction.</p>
+            <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px 26px; max-width: 480px;">
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 16px;">Pool</div>
+              <sc-for list="{{ poolRows }}" as="p" hint-placeholder-count="5">
+                <div style="display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent); font-size: 13px;">
+                  <span style="color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ p.k }}</span>
+                  <span style="font-weight: 600;">{{ p.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);">
+            <div style="display: flex; padding: 8px; gap: 6px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+              <div onClick="{{ setBuy }}" style="flex: 1; padding: 11px; text-align: center; font-family: var(--font-heading); font-weight: 700; font-size: 14px; cursor: pointer; background: {{ buyBg }}; color: {{ buyFg }}; transition: background 0.18s ease, color 0.18s ease;">Buy DCRV</div>
+              <div onClick="{{ setSell }}" style="flex: 1; padding: 11px; text-align: center; font-family: var(--font-heading); font-weight: 700; font-size: 14px; cursor: pointer; background: {{ sellBg }}; color: {{ sellFg }}; transition: background 0.18s ease, color 0.18s ease;">Sell DCRV</div>
+            </div>
+            <div style="padding: 24px 24px 20px;">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 10px;">
+                <span>You pay</span><span>Balance {{ payBalance }}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+                <input class="input" value="{{ swapIn }}" onChange="{{ onSwapIn }}" style="flex: 1; background: transparent; border: 0; padding: 0; font-family: var(--font-heading); font-weight: 800; font-size: 32px; letter-spacing: -0.025em; min-height: 44px;">
+                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14px; padding: 9px 14px; background: color-mix(in srgb, var(--color-text) 6%, transparent); white-space: nowrap;">{{ payToken }}</div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin: 20px 0 10px;">
+                <span>You receive (estimated)</span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+                <div style="font-family: var(--font-heading); font-weight: 800; font-size: 32px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis;">{{ swapOut }}</div>
+                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14px; padding: 9px 14px; background: color-mix(in srgb, var(--color-text) 6%, transparent); white-space: nowrap;">{{ getToken }}</div>
+              </div>
+            </div>
+            <div style="padding: 4px 24px 24px;">
+              <div style="padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+                <sc-for list="{{ swapRows }}" as="r" hint-placeholder-count="6">
+                  <div style="display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13px;">
+                    <span style="color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ r.k }}</span>
+                    <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums;">{{ r.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <button class="btn btn-primary btn-block" style="justify-content: center; padding: 15px; font-size: 15px; margin-top: 8px;">{{ swapCta }}</button>
+              <div style="font-size: 11.5px; line-height: 1.55; margin-top: 12px; color: color-mix(in srgb, var(--color-text) 50%, transparent);">Routed through UniversalRouter. Slippage 0.5%. The hook fee is not slippage; it is protocol revenue paid to holders.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 64px;">
+          <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 18px;">Where your fee goes</div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <sc-for list="{{ routeCells }}" as="c" hint-placeholder-count="4">
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px; position: relative; overflow: hidden;">
+                <div style="position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: color-mix(in srgb, var(--color-accent) 16%, transparent);"></div>
+                <div style="position: absolute; left: 0; top: 0; height: 3px; background: var(--color-accent); transition: width 0.9s ease; width: {{ c.bar }};"></div>
+                <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent); margin-bottom: 12px;">{{ c.label }}</div>
+                <div style="font-family: var(--font-heading); font-weight: 800; font-size: 23px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums;">{{ c.value }}</div>
+                <div style="font-size: 12px; margin-top: 9px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ c.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isLb }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; margin-bottom: 32px;">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">HolderRanking.sol · on-chain min-heap</div>
+            <h1 style="font-size: 40px; letter-spacing: -0.032em; margin: 0 0 10px;">The ranking is the contract.</h1>
+            <p style="font-size: 14.5px; max-width: 66ch; margin: 0; color: color-mix(in srgb, var(--color-text) 65%, transparent);">Every transfer updates a bounded 100-slot heap. Holding under 0.1% of supply evicts you; holding under 300 blocks makes you visible but not yet eligible.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">
+            <span>Snapshot at block</span>
+            <span style="font-family: var(--font-heading); font-weight: 700; font-size: 14px; color: var(--color-text); font-variant-numeric: tabular-nums;">{{ blockLabel }}</span>
+          </div>
+        </div>
+
+        <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);">
+          <div style="display: grid; grid-template-columns: 64px 1.3fr 1fr 1.5fr 1fr 1fr; gap: 18px; padding: 15px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+            <span>Rank</span><span>Address</span><span>Balance</span><span>Share of supply</span><span>Status</span><span style="text-align: right;">Next push (est.)</span>
+          </div>
+          <sc-for list="{{ holders }}" as="h" hint-placeholder-count="12">
+            <div style="display: grid; grid-template-columns: 64px 1.3fr 1fr 1.5fr 1fr 1fr; gap: 18px; align-items: center; padding: 14px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); font-size: 13px; background: {{ h.rowBg }}; transition: background 0.15s ease;" style-hover="background: color-mix(in srgb, var(--color-accent) 6%, transparent);">
+              <span style="font-family: var(--font-heading); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;">{{ h.rank }}</span>
+              <span style="font-variant-numeric: tabular-nums;">{{ h.addr }}</span>
+              <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums;">{{ h.bal }}</span>
+              <span style="display: flex; align-items: center; gap: 12px;">
+                <span style="flex: 1; height: 6px; background: color-mix(in srgb, var(--color-text) 9%, transparent); position: relative; overflow: hidden;">
+                  <span style="position: absolute; inset: 0 auto 0 0; background: var(--color-accent); transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); width: {{ h.bar }};"></span>
+                </span>
+                <span style="font-variant-numeric: tabular-nums; width: 58px; text-align: right; color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ h.pct }}</span>
+              </span>
+              <span style="font-size: 11.5px; color: {{ h.tint }};">{{ h.status }}</span>
+              <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right;">{{ h.est }}</span>
+            </div>
+          </sc-for>
+          <div style="padding: 20px 26px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+            <span style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">Showing 20 of 100 ranked holders.</span>
+            <button class="btn btn-secondary" style="justify-content: center; padding: 10px 18px;">Load all 100</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDist }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="margin-bottom: 32px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">Distribution log</div>
+          <h1 style="font-size: 40px; letter-spacing: -0.032em; margin: 0 0 10px;">Every payout, since block one.</h1>
+          <p style="font-size: 14.5px; max-width: 70ch; margin: 0; color: color-mix(in srgb, var(--color-text) 65%, transparent);">SmallCurve pushes settle in a single transaction. LargeCurve rounds publish a Merkle root and stay open for 30 days.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px;">
+          <sc-for list="{{ distStats }}" as="d" hint-placeholder-count="4">
+            <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+              <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 58%, transparent); margin-bottom: 12px;">{{ d.label }}</div>
+              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 27px; letter-spacing: -0.028em; font-variant-numeric: tabular-nums;">{{ d.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin: 40px 0 18px;">LargeCurve Merkle rounds</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <sc-for list="{{ merkleRounds }}" as="m" hint-placeholder-count="3">
+            <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px 26px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px;">
+                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 19px; letter-spacing: -0.02em;">{{ m.id }}</span>
+                <span style="font-size: 11px; padding: 4px 10px; background: {{ m.badgeBg }}; color: {{ m.badgeFg }};">{{ m.status }}</span>
+              </div>
+              <sc-for list="{{ m.rows }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 13px;">
+                  <span style="color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ r.k }}</span>
+                  <span style="font-weight: 600; font-variant-numeric: tabular-nums;">{{ r.v }}</span>
+                </div>
+              </sc-for>
+              <div style="height: 6px; background: color-mix(in srgb, var(--color-text) 9%, transparent); position: relative; overflow: hidden; margin-top: 16px;">
+                <div style="position: absolute; inset: 0 auto 0 0; background: var(--color-accent); transition: width 1s ease; width: {{ m.bar }};"></div>
+              </div>
+              <div style="font-size: 11.5px; margin-top: 10px; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ m.pct }}% claimed by the top 20</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin: 40px 0 18px;">SmallCurve pushes</div>
+        <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);">
+          <div style="display: grid; grid-template-columns: 96px 1fr 1fr 1fr 1fr 1fr; gap: 18px; padding: 15px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+            <span>Round</span><span>Amount</span><span>Holders paid</span><span>Failed pushes</span><span>Status</span><span style="text-align: right;">Executed</span>
+          </div>
+          <sc-for list="{{ rounds }}" as="r" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 96px 1fr 1fr 1fr 1fr 1fr; gap: 18px; align-items: center; padding: 14px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); font-size: 13px; transition: background 0.15s ease;" style-hover="background: color-mix(in srgb, var(--color-accent) 5%, transparent);">
+              <span style="font-family: var(--font-heading); font-weight: 700; font-variant-numeric: tabular-nums;">{{ r.id }}</span>
+              <span style="font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums;">{{ r.amount }}</span>
+              <span style="font-variant-numeric: tabular-nums;">{{ r.holders }}</span>
+              <span style="font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 58%, transparent);">{{ r.failed }}</span>
+              <span style="font-size: 11.5px; color: var(--color-accent-700);">{{ r.status }}</span>
+              <span style="text-align: right; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 52%, transparent);">{{ r.when }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isClaim }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: start;">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">LargeCurveAccumulator.claim()</div>
+            <h1 style="font-size: 40px; letter-spacing: -0.032em; margin: 0 0 18px; max-width: 17ch;">Pull your Merkle share.</h1>
+            <p style="font-size: 15.5px; line-height: 1.6; max-width: 50ch; margin: 0 0 32px; color: color-mix(in srgb, var(--color-text) 70%, transparent);">Your leaf is keccak256(address ++ amount). The contract verifies the proof against the round's root, marks you claimed, then transfers, in that order. Anything unclaimed after the deadline is swept into SmallCurve and paid to the top 100 instead.</p>
+            <div style="display: flex; flex-direction: column; gap: 14px; max-width: 480px;">
+              <sc-for list="{{ claimChecks }}" as="c" hint-placeholder-count="4">
+                <div style="display: flex; align-items: flex-start; gap: 13px; background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 16px 18px;">
+                  <span style="width: 15px; height: 15px; flex: none; margin-top: 2px; background: {{ c.fill }}; border: 2px solid var(--color-accent);"></span>
+                  <span style="font-size: 13.5px; line-height: 1.5;"><span style="font-weight: 600;">{{ c.label }}</span> <span style="color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ c.note }}</span></span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);">
+            <div style="padding: 22px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
+              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px; letter-spacing: -0.025em;">{{ claimRoundLabel }}</span>
+              <span style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 58%, transparent);">closes in 18d 04h</span>
+            </div>
+            <div style="padding: 30px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); background: var(--color-accent-100);">
+              <div style="font-size: 12px; color: var(--color-accent-800); margin-bottom: 12px;">Your claimable amount</div>
+              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--color-accent-900);">{{ me.claimable }}</div>
+              <div style="font-size: 12.5px; margin-top: 12px; color: color-mix(in srgb, var(--color-accent-900) 70%, transparent);">Rank {{ me.rank }} at snapshot · {{ me.pct }} of supply</div>
+            </div>
+            <div style="padding: 24px 26px;">
+              <sc-for list="{{ claimRows }}" as="r" hint-placeholder-count="3">
+                <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px;">
+                  <span style="color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ r.k }}</span>
+                  <span style="font-weight: 600; color: {{ r.tint }};">{{ r.v }}</span>
+                </div>
+              </sc-for>
+              <button class="btn btn-primary btn-block" style="justify-content: center; padding: 15px; font-size: 15px; margin-top: 18px;">{{ claimCta }}</button>
+              <div style="font-size: 11.5px; line-height: 1.55; margin-top: 12px; color: color-mix(in srgb, var(--color-text) 50%, transparent);">One claim per round per address. Claiming is irreversible and cannot be split.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isMech }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 52px 32px 0;">
+        <div style="max-width: 62ch; margin-bottom: 36px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">Architecture</div>
+          <h1 style="font-size: clamp(36px, 4.2vw, 54px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 18px;">Seven contracts. One direction of flow.</h1>
+          <p style="font-size: 16px; line-height: 1.6; margin: 0; color: color-mix(in srgb, var(--color-text) 72%, transparent);">Nothing loops back. ETH moves from the pool to the hook, from the hook to the router, from the router into the two curves, and from the curves to holders. Ranking and snapshots are read-only inputs to that flow.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <sc-for list="{{ archCols }}" as="c" hint-placeholder-count="4">
+            <div>
+              <div style="font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent); padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);">{{ c.stage }}</div>
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <sc-for list="{{ c.boxes }}" as="b" hint-placeholder-count="2">
+                  <div data-reveal="1" style="background: {{ b.bg }}; border: 1px solid {{ b.border }}; padding: 22px 20px; transition: transform 0.2s ease, box-shadow 0.2s ease;" style-hover="transform: translateY(-3px); box-shadow: var(--shadow-md);">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; margin-bottom: 9px;">{{ b.name }}</div>
+                    <div style="font-size: 12.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 68%, transparent); margin-bottom: 14px;">{{ b.body }}</div>
+                    <div style="font-size: 11.5px; color: {{ b.tint }};">{{ b.owner }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px;">
+          <sc-for list="{{ mechNotes }}" as="n" hint-placeholder-count="4">
+            <div data-reveal="1" style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 28px 30px;">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">{{ n.kicker }}</div>
+              <h3 style="font-size: 21px; letter-spacing: -0.022em; margin: 0 0 12px;">{{ n.title }}</h3>
+              <p style="font-size: 14px; line-height: 1.6; margin: 0; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ n.body }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDocs }}" hint-placeholder-val="{{ false }}">
+    <div style="animation: dcFade 0.4s ease both;">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 60px 32px 0;">
+        <div style="max-width: 66ch; margin-bottom: 44px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 14px;">Technical documentation · v1.0 · September 2026</div>
+          <h1 style="font-size: clamp(36px, 4vw, 54px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 18px;">DualCurve protocol specification</h1>
+          <p style="font-size: 16.5px; line-height: 1.6; margin: 0; color: color-mix(in srgb, var(--color-text) 74%, transparent);">A complete description of the fee-capture hook, the ranking heap, the snapshot security model and both distribution curves as deployed on Robinhood Chain. Every constant quoted here is compiled into the bytecode and cannot be changed after renouncement.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 236px 1fr; gap: 44px; align-items: start;">
+          <aside style="position: sticky; top: 128px;">
+            <div style="font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom: 14px;">Contents</div>
+            <sc-for list="{{ docNav }}" as="d" hint-placeholder-count="10">
+              <div onClick="{{ d.go }}" style="display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; font-size: 13px; cursor: pointer; transition: color 0.15s ease;" style-hover="color: var(--color-accent-700);">
+                <span style="font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-text) 38%, transparent);">{{ d.n }}</span>
+                <span>{{ d.label }}</span>
+              </div>
+            </sc-for>
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); font-size: 11.5px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 50%, transparent);">src/*.sol · Foundry · Solidity 0.8.26 · MIT</div>
+          </aside>
+
+          <div style="min-width: 0; display: flex; flex-direction: column; gap: 56px;">
+
+            <section id="doc-01">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">01 · Abstract</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">A fee that pays the register, not a treasury</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 16px;">DualCurve is a fixed-supply ERC-20 whose trading fee is captured by a Uniswap v4 hook and redistributed to its own largest, longest-held holders. There is no treasury address, no emission schedule and no governance token. The protocol is seven contracts: a token, a hook, a router, a ranking heap, two snapshot managers and two distributors.</p>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 28px;">Value moves in exactly one direction. The hook takes {{ feePct }}% of the ETH leg of every swap and forwards it to the router in the same transaction. The router splits it {{ smallSplitPct }}/{{ largeSplitPct }} between two accumulators. Each accumulator has a ceiling; crossing it locks the balance, requests a ranking snapshot, then pays out once a mandatory delay has passed. SmallCurve pushes ETH to the top {{ smallTopN }} holders. LargeCurve publishes a Merkle root for the top 20 and lets them pull.</p>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);">
+                <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; padding: 13px 20px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+                  <span>Field</span><span>Mainnet</span><span>Testnet</span>
+                </div>
+                <sc-for list="{{ chainRows }}" as="r" hint-placeholder-count="6">
+                  <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; padding: 12px 20px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); font-size: 13px;">
+                    <span style="color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ r.k }}</span>
+                    <span style="font-weight: 600;">{{ r.main }}</span>
+                    <span style="color: color-mix(in srgb, var(--color-text) 68%, transparent);">{{ r.test }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section id="doc-02">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">02 · Architecture</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">Seven contracts, no cycles</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 26px;">The deployment script broadcasts the seven contracts and wires them with one-shot setters that revert once set, so the topology below is final. Ranking and snapshots are read-only inputs: no contract downstream of them can write back.</p>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 26px 24px; overflow-x: auto;">
+                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.75; white-space: pre; color: color-mix(in srgb, var(--color-text) 88%, transparent);">{{ archDiagram }}</div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px;">
+                <sc-for list="{{ moduleCards }}" as="m" hint-placeholder-count="7">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ m.name }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ m.body }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section id="doc-03">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">03 · Fee capture</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">The hook, both legs</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 24px;">The hook is attached to a single ETH/DCRV v4 pool and holds four permissions, which the PoolManager enforces through the low bits of the hook's own address: the deployment mines a CREATE2 salt until uint160(addr) &amp; ALL_HOOK_MASK == 0xCC. Only exactIn swaps are taxed; exact-output swaps and any non-ETH leg pass through untouched with a zero delta.</p>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <sc-for list="{{ legCards }}" as="l" hint-placeholder-count="2">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px 26px;">
+                    <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">{{ l.leg }}</div>
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 17px; margin-bottom: 12px;">{{ l.fn }}</div>
+                    <p style="font-size: 13px; line-height: 1.6; margin: 0 0 16px; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ l.body }}</p>
+                    <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; padding: 11px 13px; background: color-mix(in srgb, var(--color-text) 5%, transparent);">{{ l.formula }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <p style="font-size: 14px; line-height: 1.7; max-width: 74ch; margin: 0; color: color-mix(in srgb, var(--color-text) 68%, transparent);">The fee rate is capped in the bytecode at 1,000 bps (10%) and was deployed at {{ feeBps }} bps. The setter that could raise it within that cap is unreachable: the hook has renounced ownership. A fee of zero, or a computed fee that truncates to zero, short-circuits to a zero delta rather than reverting.</p>
+            </section>
+
+            <section id="doc-04">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">04 · Routing</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">Splitting in basis points</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 24px;">The router is deliberately dumb: it holds no balance between transactions and has no withdrawal path. It receives ETH, computes two shares, and calls deposit() on each accumulator, which in turn verify that the caller is the router. Both a direct transfer and an explicit routeFees() call route identically.</p>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 8px 26px;">
+                <sc-for list="{{ routeRules }}" as="r" hint-placeholder-count="5">
+                  <div style="display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);">
+                    <span style="font-family: var(--font-heading); font-weight: 600; font-size: 13.5px;">{{ r.k }}</span>
+                    <span style="font-size: 13.5px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ r.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section id="doc-05">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">05 · Holder ranking</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">A bounded heap, updated on every transfer</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 24px;">The token's _update override notifies the ranking with both parties' new balances on every transfer, mint and burn. The ranking keeps a 100-slot min-heap whose root is the smallest balance in the set, so admission is an O(1) comparison and insertion is O(log n).</p>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 24px 26px; margin-bottom: 20px;">
+                <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 14px;">Entry encoding · one uint256 per slot</div>
+                <div style="display: flex;">
+                  <div style="flex: 96; padding: 16px 18px; background: var(--color-accent-100); border-right: 2px solid var(--color-surface);">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14px; color: var(--color-accent-900);">balance</div>
+                    <div style="font-size: 11.5px; margin-top: 4px; color: color-mix(in srgb, var(--color-accent-900) 65%, transparent);">bits 255…160 · uint96</div>
+                  </div>
+                  <div style="flex: 160; padding: 16px 18px; background: color-mix(in srgb, var(--color-text) 6%, transparent);">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14px;">address</div>
+                    <div style="font-size: 11.5px; margin-top: 4px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">bits 159…0 · uint160</div>
+                  </div>
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; margin: 16px 0 0; color: color-mix(in srgb, var(--color-text) 68%, transparent);">Packing the balance above the address makes the encoded integer sort by balance, which is what lets a plain min-heap rank holders with no comparator. 96 bits holds about 7.9 × 10²⁸, comfortably above the 10²⁷ wei-scale total supply, and an overflow reverts rather than truncating.</p>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <sc-for list="{{ rankRules }}" as="r" hint-placeholder-count="4">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ r.k }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ r.v }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section id="doc-06">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">06 · Snapshots</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">A snapshot can never be used in the transaction that made it</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 26px;">This is the protocol's central security property. Crossing a threshold does not pay anyone; it records a request with an executeAfter block. Until that block, executeSnapshot reverts with TooEarlyToExecute. Any attempt to reshuffle the ranking inside the window is public, and execution is permissionless, so an honest party can settle the snapshot before an attacker can finish positioning.</p>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px;">
+                <sc-for list="{{ snapSteps }}" as="s" hint-placeholder-count="3">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-size: 11.5px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">{{ s.n }}</div>
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ s.title }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ s.body }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <p style="font-size: 14px; line-height: 1.7; max-width: 74ch; margin: 0; color: color-mix(in srgb, var(--color-text) 68%, transparent);">Execution also intersects the top-N list with getEligibleHolders(), so hold time is enforced a second time at settlement. The stored snapshot is immutable: holders, balances and the block it was taken at.</p>
+            </section>
+
+            <section id="doc-07">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">07 · SmallCurve</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">Push distribution, every {{ smallThreshold }} ETH</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 24px;">On the deposit that crosses the ceiling, the accumulated balance is moved to lockedForDistribution, the accumulator resets to zero, and a snapshot is requested. Once executable, anyone can call executeDistribution(), which iterates the snapshot and transfers each holder's pro-rata share.</p>
+              <div style="background: var(--color-accent-100); border-left: 3px solid var(--color-accent); padding: 20px 24px; margin-bottom: 22px;">
+                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; color: var(--color-accent-900);">share[i] = lockedForDistribution × balance[i] / Σ balance</div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <sc-for list="{{ smallRules }}" as="r" hint-placeholder-count="4">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ r.k }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ r.v }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 20px 24px;">
+                <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 11px;">Accounting invariant · fuzz-tested</div>
+                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-x: auto;">address(this).balance == accumulated + lockedForDistribution + totalReclaimable</div>
+              </div>
+            </section>
+
+            <section id="doc-08">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">08 · LargeCurve</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 18px;">Merkle rounds, every {{ largeThreshold }} ETH</h2>
+              <p style="font-size: 15px; line-height: 1.7; max-width: 74ch; margin: 0 0 24px;">LargeCurve never pushes. At the ceiling it computes each holder's share, drops zero-share entries, builds a Merkle tree in memory and stores only the root, the total and a deadline. Holders then pull with a proof. This keeps a 20-holder settlement inside one transaction regardless of how hostile the receiving addresses are.</p>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <sc-for list="{{ merkleCards }}" as="m" hint-placeholder-count="2">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 11px;">{{ m.k }}</div>
+                    <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; overflow-x: auto;">{{ m.code }}</div>
+                    <div style="font-size: 12.5px; line-height: 1.6; margin-top: 12px; color: color-mix(in srgb, var(--color-text) 68%, transparent);">{{ m.note }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <sc-for list="{{ largeRules }}" as="r" hint-placeholder-count="4">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ r.k }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ r.v }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 20px 24px;">
+                <div style="font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom: 11px;">Accounting invariant · fuzz-tested</div>
+                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-x: auto;">address(this).balance == accumulated + lockedForDistribution + totalLockedInRounds</div>
+              </div>
+            </section>
+
+            <section id="doc-09">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">09 · Parameters &amp; addresses</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 24px;">Deployed constants</h2>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 8px 26px; margin-bottom: 20px;">
+                <sc-for list="{{ paramRows }}" as="p" hint-placeholder-count="9">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);">
+                    <span style="font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 68%, transparent);">{{ p.k }}</span>
+                    <span style="font-family: var(--font-heading); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right;">{{ p.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);">
+                <div style="display: grid; grid-template-columns: 1.1fr 1.7fr auto; gap: 20px; padding: 13px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">
+                  <span>Contract</span><span>Address</span><span>Ownership</span>
+                </div>
+                <sc-for list="{{ contracts }}" as="c" hint-placeholder-count="12">
+                  <div style="display: grid; grid-template-columns: 1.1fr 1.7fr auto; gap: 20px; align-items: center; padding: 12px 26px; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); transition: background 0.15s ease;" style-hover="background: color-mix(in srgb, var(--color-accent) 5%, transparent);">
+                    <span style="font-family: var(--font-heading); font-weight: 600; font-size: 13px;">{{ c.name }}</span>
+                    <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); overflow: hidden; text-overflow: ellipsis;">{{ c.addr }}</span>
+                    <span style="font-size: 11.5px; color: {{ c.tint }}; white-space: nowrap;">{{ c.owner }}</span>
+                  </div>
+                </sc-for>
+                <div style="padding: 16px 26px; font-size: 11.5px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 50%, transparent);">PoolManager, PositionManager, UniversalRouter and Permit2 are the canonical Robinhood Chain deployments and are not part of this protocol.</div>
+              </div>
+            </section>
+
+            <section id="doc-10" style="padding-bottom: 24px;">
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 12px;">10 · Security, chain notes &amp; risk</div>
+              <h2 style="font-size: 28px; letter-spacing: -0.028em; margin: 0 0 24px;">What can and cannot be changed</h2>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;">
+                <sc-for list="{{ ownerMap }}" as="o" hint-placeholder-count="4">
+                  <div style="background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); padding: 22px 24px;">
+                    <div style="font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; margin-bottom: 9px;">{{ o.k }}</div>
+                    <div style="font-size: 13px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ o.v }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 28px; max-width: 80ch;">
+                <sc-for list="{{ riskCards }}" as="r" hint-placeholder-count="4">
+                  <div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--color-accent-700); margin-bottom: 10px;">{{ r.kicker }}</div>
+                    <h3 style="font-size: 19px; letter-spacing: -0.02em; margin: 0 0 10px;">{{ r.title }}</h3>
+                    <p style="font-size: 14px; line-height: 1.7; margin: 0; color: color-mix(in srgb, var(--color-text) 72%, transparent);">{{ r.body }}</p>
+                  </div>
+                </sc-for>
+              </div>
+              <p style="font-size: 12.5px; line-height: 1.7; margin: 36px 0 0; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); max-width: 80ch; color: color-mix(in srgb, var(--color-text) 55%, transparent);">This document summarises protocol design. The contract source and the deployment playbook are the authoritative reference. Licensed MIT. Nothing here is an offer, a solicitation, or investment advice.</p>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <footer style="margin-top: 96px; border-top: 1px solid color-mix(in srgb, var(--color-text) 13%, transparent);">
+    <div style="max-width: 1320px; margin: 0 auto; padding: 48px 32px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 16px;">
+          <div style="width: 18px; height: 18px; background: var(--color-accent); position: relative;"><div style="position: absolute; left: 0; bottom: 0; width: 9px; height: 9px; background: var(--color-bg);"></div></div>
+          <div style="font-family: var(--font-heading); font-weight: 800; font-size: 15px; letter-spacing: -0.015em;">DualCurve</div>
+        </div>
+        <p style="font-size: 12.5px; line-height: 1.65; max-width: 42ch; margin: 0; color: color-mix(in srgb, var(--color-text) 58%, transparent);">A fee-distribution protocol on Robinhood Chain. Unaudited software; interacting with it risks total loss. Figures shown are indexed from chain state and may lag.</p>
+      </div>
+      <sc-for list="{{ footerCols }}" as="c" hint-placeholder-count="3">
+        <div>
+          <div style="font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 48%, transparent); margin-bottom: 14px;">{{ c.head }}</div>
+          <div style="display: flex; flex-direction: column; gap: 9px;">
+            <sc-for list="{{ c.links }}" as="l" hint-placeholder-count="4">
+              <span style="font-size: 13px; cursor: pointer; transition: color 0.15s ease;" style-hover="color: var(--color-accent-700);">{{ l }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);">
+      <div style="max-width: 1320px; margin: 0 auto; padding: 16px 32px; display: flex; justify-content: space-between; gap: 16px; font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 48%, transparent);">
+        <span>DualCurve protocol · chainid 4663</span>
+        <span>Not available in restricted jurisdictions</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100},&quot;feeBps&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:500,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:1000,&quot;step&quot;:50,&quot;unit&quot;:&quot;bps&quot;,&quot;section&quot;:&quot;Protocol parameters&quot;},&quot;smallSplitBps&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:7500,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:10000,&quot;step&quot;:500,&quot;unit&quot;:&quot;bps&quot;,&quot;section&quot;:&quot;Protocol parameters&quot;},&quot;smallThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:1,&quot;max&quot;:50,&quot;unit&quot;:&quot;ETH&quot;,&quot;section&quot;:&quot;Protocol parameters&quot;},&quot;largeThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:500,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:50,&quot;max&quot;:2000,&quot;step&quot;:50,&quot;unit&quot;:&quot;ETH&quot;,&quot;section&quot;:&quot;Protocol parameters&quot;},&quot;liveData&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+const ROUTES = [
+  ["home", "Overview"], ["dashboard", "Dashboard"], ["swap", "Swap"],
+  ["leaderboard", "Leaderboard"], ["distributions", "Distributions"],
+  ["claim", "Claim"], ["mechanism", "Mechanism"], ["docs", "Docs"]
+];
+const HEX = "0123456789abcdef";
+const MONTHS = ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"];
+
+function mix32(a, b) {
+  let h = (Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x165667b1, 0xc2b2ae35)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function addrFrom(seed) {
+  const key = mix32(seed >>> 0, 0x5bf03635);
+  let out = "0x", prev = -1, run = 0;
+  for (let i = 0; i < 40; i++) {
+    let salt = 0;
+    let n = mix32(key, i * 2654435761 + salt) % 16;
+    while (n === prev && run >= 2 && salt < 8) { salt++; n = mix32(key, i * 2654435761 + salt * 7919) % 16; }
+    run = n === prev ? run + 1 : 0;
+    prev = n;
+    out += HEX[n];
+  }
+  return out;
+}
+function short(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
+
+class Component extends DCLogic {
+  state = {
+    route: "home", connected: false, tick: 0,
+    feesTotal: 6418.42, smallAccum: 3.412, largeAccum: 104.6,
+    block: 53883681, swapIn: "1.0", swapDir: "buy", drawKey: 0
+  };
+
+  componentDidMount() {
+    this._reveal();
+    if ((this.props.liveData ?? true)) {
+      this._t = setInterval(() => {
+        this.setState(s => {
+          const thrS = this.props.smallThreshold ?? 5;
+          const thrL = this.props.largeThreshold ?? 500;
+          const bump = 0.05 + Math.random() * 0.42;
+          let small = s.smallAccum + bump * 0.75;
+          let large = s.largeAccum + bump * 0.25;
+          if (small >= thrS) small -= thrS;
+          if (large >= thrL) large -= thrL;
+          return {
+            tick: s.tick + 1, smallAccum: small, largeAccum: large,
+            feesTotal: s.feesTotal + bump,
+            block: s.block + 11 + Math.floor(Math.random() * 6)
+          };
+        });
+      }, 2400);
+    }
+  }
+  componentDidUpdate(prev) { if (prev && prev.route !== this.state.route) this._reveal(); }
+  componentWillUnmount() { clearInterval(this._t); }
+
+  _reveal() {
+    setTimeout(() => {
+      document.querySelectorAll("[data-reveal]").forEach((el, i) => {
+        if (el.__revealed) return;
+        el.__revealed = true;
+        const d = (i % 5) * 0.055;
+        el.style.opacity = "0";
+        el.style.transform = "translateY(14px)";
+        el.style.transition = "opacity 0.55s ease " + d + "s, transform 0.55s cubic-bezier(0.22,1,0.36,1) " + d + "s";
+        const io = new IntersectionObserver(es => es.forEach(e => {
+          if (e.isIntersecting) { el.style.opacity = "1"; el.style.transform = "none"; io.disconnect(); }
+        }), { threshold: 0.1, rootMargin: "0px 0px -6% 0px" });
+        io.observe(el);
+        setTimeout(() => { el.style.opacity = "1"; el.style.transform = "none"; }, 2400);
+      });
+    }, 30);
+  }
+
+  go(route) { return () => { this.setState({ route, drawKey: this.state.drawKey + 1 }); window.scrollTo(0, 0); }; }
+  fmt(n, d) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+  /**
+   * A synthetic but plausible fee-event stream: irregular gaps, a slow
+   * volume wave, and occasional whale bursts. One stream feeds every chart,
+   * so the cumulative view and the two accumulators stay consistent.
+   */
+  _stream(seed, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const r1 = mix32(seed, i * 3 + 1) / 4294967296;
+      const r2 = mix32(seed, i * 3 + 2) / 4294967296;
+      const r3 = mix32(seed, i * 3 + 3) / 4294967296;
+      const wave = 0.42 + 0.5 * (Math.sin(i / 41 + 0.7) * 0.5 + 0.5) + 0.22 * Math.sin(i / 6.1 + r1);
+      const w = Math.max(0.22, wave);
+      const burst = r3 > 0.972 ? 3.2 + r2 * 5.5 : 1;
+      out.push({ dt: (0.3 + r1 * 1.25) / w, amt: (0.3 + r2 * 0.95) * w * burst });
+    }
+    return out;
+  }
+
+  /** Accumulate-and-reset panel: irregular rising staircases, uneven cycle widths. */
+  _saw(o) {
+    const TOP = 16, BASE = 180, W = 1000;
+    const ev = this._stream(o.seed, 6000);
+    const unit = o.threshold / o.perCycle;
+    const pts = [[0, 0]];
+    const resets = [];
+    let t = 0, acc = 0, done = 0, peak = o.threshold, i = 0;
+    const target = Math.max(0.03, o.partial) * o.threshold;
+    while (i < ev.length) {
+      const e = ev[i++];
+      t += e.dt;
+      acc += e.amt * unit;
+      if (acc >= o.threshold && done < o.cycles) {
+        if (acc > peak) peak = acc;
+        pts.push([t, acc]);
+        acc -= o.threshold;
+        pts.push([t, acc]);
+        resets.push(t);
+        done++;
+      } else {
+        pts.push([t, acc]);
+        if (done >= o.cycles && acc >= target) break;
+      }
+    }
+    const xmax = t || 1, ymax = peak * 1.05;
+    const X = v => +(v / xmax * W).toFixed(1);
+    const Y = v => +(BASE - (v / ymax) * (BASE - TOP)).toFixed(1);
+    let line = "M0," + BASE;
+    for (let k = 1; k < pts.length; k++) line += " L" + X(pts[k][0]) + "," + Y(pts[k][1]);
+    return {
+      name: o.name, sub: o.sub, window: o.window, stroke: o.stroke, fill: o.fill, facts: o.facts,
+      line,
+      area: line + " L" + W + "," + BASE + " L0," + BASE + " Z",
+      marks: resets.map(x => ({ x: X(x), y: Y(o.threshold) })),
+      thrY: Y(o.threshold),
+      nowY: Y(acc),
+      yLabels: [o.threshold + " ETH", this.fmt(o.threshold / 2, o.threshold >= 100 ? 0 : 1), "0"],
+      xLabels: o.xLabels
+    };
+  }
+
+  /** Cumulative inflow: same stream, integrated. Organic wiggle, no straight ramps. */
+  _cum(total) {
+    const TOP = 14, BASE = 186, W = 1000;
+    const ev = this._stream(0x51a7, 1400);
+    const raw = [];
+    let t = 0, acc = 0;
+    for (const e of ev) { t += e.dt; acc += e.amt; raw.push([t, acc]); }
+    const k = total / acc, xmax = t, ymax = total * 1.04;
+    const step = Math.ceil(raw.length / 220);
+    let line = "M0," + BASE;
+    for (let i = 0; i < raw.length; i += step) {
+      line += " L" + (raw[i][0] / xmax * W).toFixed(1) + "," + (BASE - (raw[i][1] * k / ymax) * (BASE - TOP)).toFixed(1);
+    }
+    const nowY = +(BASE - (total / ymax) * (BASE - TOP)).toFixed(1);
+    line += " L" + W + "," + nowY;
+    const gridV = [0.25, 0.5, 0.75].map(f => +(BASE - f * (BASE - TOP)).toFixed(1));
+    return {
+      line, nowY, grid: gridV,
+      area: line + " L" + W + "," + BASE + " L0," + BASE + " Z",
+      yLabels: [this.fmt(total, 0), this.fmt(total * 2 / 3, 0), this.fmt(total / 3, 0), "0"],
+      xLabels: MONTHS.slice(0, 6)
+    };
+  }
+
+  holders() {
+    const supply = 1e9, raw = [];
+    for (let i = 0; i < 100; i++) {
+      raw.push({ pct: 4.1 * Math.pow(0.962, i) * (0.94 + ((i * 37) % 13) / 100), seed: i + 7 });
+    }
+    raw.sort((a, b) => b.pct - a.pct);
+    return raw.map((h, i) => ({
+      rank: i + 1, addr: addrFrom(h.seed), bal: supply * h.pct / 100, pct: h.pct,
+      eligible: i % 11 !== 4, held: 3 + ((i * 53) % 260)
+    }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const feeBps = this.props.feeBps ?? 500;
+    const smallBps = this.props.smallSplitBps ?? 7500;
+    const smallThreshold = this.props.smallThreshold ?? 5;
+    const largeThreshold = this.props.largeThreshold ?? 500;
+    const price = 0.0000094, ethUsd = 4180;
+    const smallFrac = Math.min(1, s.smallAccum / smallThreshold);
+    const largeFrac = Math.min(1, s.largeAccum / largeThreshold);
+    const smallDone = Math.floor(s.feesTotal * (smallBps / 10000) / smallThreshold);
+    const largeDone = Math.floor(s.feesTotal * (1 - smallBps / 10000) / largeThreshold);
+    const distributed = smallDone * smallThreshold + largeDone * largeThreshold;
+
+    const holders = this.holders();
+    const sumPct = holders.reduce((a, h) => a + h.pct, 0);
+    const me = { rank: 14, bal: 2140000, pct: 0.214, held: 186 };
+
+    const feed = [];
+    for (let i = 0; i < 7; i++) {
+      const buy = ((s.tick + i) % 3) !== 0;
+      feed.push({
+        kind: buy ? "Buy" : "Sell",
+        tint: buy ? "var(--color-accent-700)" : "color-mix(in srgb, var(--color-text) 62%, transparent)",
+        addr: short(addrFrom(s.tick * 7 + i * 31 + 3)),
+        amount: "+" + this.fmt(0.014 + ((s.tick + i * 3) % 5) * 0.021 + (i % 4) * 0.009, 4) + " ETH"
+      });
+    }
+
+    const rounds = [];
+    for (let i = 0; i < 8; i++) {
+      rounds.push({
+        id: "#" + (smallDone - i), curve: "SmallCurve",
+        amount: this.fmt(smallThreshold + (i % 3) * 0.04, 3) + " ETH",
+        holders: 100 - (i % 7), failed: (i % 5 === 2) ? "1" : "0",
+        status: "Executed", when: (i * 9 + 3) + "h ago",
+        myShare: this.fmt(0.0104 + (i % 4) * 0.0007, 4) + " ETH"
+      });
+    }
+
+    const merkle = [
+      { id: "Round 2", root: "0x7c1a…9f42", total: largeThreshold, claimed: 412.83, pct: 82, deadline: "18d 04h", status: "Open" },
+      { id: "Round 1", root: "0x2e88…b013", total: largeThreshold, claimed: 497.11, pct: 99, deadline: "expired", status: "Swept" },
+      { id: "Round 0", root: "0xa413…6cd7", total: largeThreshold, claimed: 500.0, pct: 100, deadline: "expired", status: "Swept" }
+    ];
+
+    const swapAmt = parseFloat(s.swapIn) || 0;
+    const ethLeg = s.swapDir === "buy" ? swapAmt : swapAmt * price;
+    const fee = ethLeg * feeBps / 10000;
+    const smallShare = fee * smallBps / 10000;
+
+    return {
+      isHome: s.route === "home", isDash: s.route === "dashboard", isSwap: s.route === "swap",
+      isLb: s.route === "leaderboard", isDist: s.route === "distributions", isClaim: s.route === "claim",
+      isMech: s.route === "mechanism", isDocs: s.route === "docs",
+      navItems: ROUTES.map(([id, label]) => ({
+        label, go: this.go(id),
+        mark: s.route === id ? "var(--color-accent)" : "transparent",
+        tint: s.route === id ? "var(--color-text)" : "color-mix(in srgb, var(--color-text) 55%, transparent)"
+      })),
+      goHome: this.go("home"), goSwap: this.go("swap"), goMechanism: this.go("mechanism"),
+      goDocs: this.go("docs"), goClaim: this.go("claim"), goLb: this.go("leaderboard"),
+
+      blockLabel: "Block " + s.block.toLocaleString("en-US"),
+      walletLabel: s.connected ? short(addrFrom(99)) : "Connect wallet",
+      toggleWallet: () => this.setState({ connected: !s.connected }),
+
+      feePct: (feeBps / 100).toFixed(0), feeBps,
+      smallThreshold, largeThreshold, smallTopN: 100,
+      smallSplitPct: (smallBps / 100).toFixed(0),
+      largeSplitPct: ((10000 - smallBps) / 100).toFixed(0),
+
+      feesTotal: this.fmt(s.feesTotal, 2),
+      feesUsd: "$" + this.fmt(s.feesTotal * ethUsd / 1e6, 1) + "M",
+      smallAccum: this.fmt(s.smallAccum, 3),
+      smallPct: this.fmt(smallFrac * 100, 1),
+      smallBar: (smallFrac * 100).toFixed(2) + "%",
+
+      curveCards: [
+        {
+          name: "SmallCurve", who: "top 100 · push", dot: "var(--color-accent)",
+          accum: this.fmt(s.smallAccum, 3), ceiling: smallThreshold,
+          bar: (smallFrac * 100).toFixed(2) + "%", pct: this.fmt(smallFrac * 100, 1),
+          verb: "push", eta: "~" + Math.max(1, Math.round((1 - smallFrac) * 7)) + "h to go"
+        },
+        {
+          name: "LargeCurve", who: "top 20 · Merkle", dot: "var(--color-text)",
+          accum: this.fmt(s.largeAccum, 1), ceiling: largeThreshold,
+          bar: (largeFrac * 100).toFixed(2) + "%", pct: this.fmt(largeFrac * 100, 1),
+          verb: "round", eta: "~" + Math.max(1, Math.round((1 - largeFrac) * 34)) + "d to go"
+        }
+      ],
+
+      cum: this._cum(s.feesTotal),
+      charts: [
+        this._saw({
+          seed: 0x1c3d, name: "SmallCurve", sub: (smallBps / 100).toFixed(0) + "% of fees · pays the top 100",
+          window: "Last 14 days", threshold: smallThreshold, cycles: 11, perCycle: 26, partial: smallFrac,
+          stroke: "var(--color-accent)", fill: "color-mix(in srgb, var(--color-accent) 10%, transparent)",
+          xLabels: ["14d ago", "10d", "6d", "Now"],
+          facts: [
+            { k: "Ceiling", v: smallThreshold + " ETH" },
+            { k: "Pushes fired", v: this.fmt(smallDone, 0) },
+            { k: "Median gap", v: "6h 40m" }
+          ]
+        }),
+        this._saw({
+          seed: 0x77b1, name: "LargeCurve", sub: ((10000 - smallBps) / 100).toFixed(0) + "% of fees · pays the top 20",
+          window: "Since launch", threshold: largeThreshold, cycles: largeDone, perCycle: 70, partial: largeFrac,
+          stroke: "var(--color-text)", fill: "color-mix(in srgb, var(--color-text) 7%, transparent)",
+          xLabels: ["Launch", "May", "Jul", "Now"],
+          facts: [
+            { k: "Ceiling", v: largeThreshold + " ETH" },
+            { k: "Rounds opened", v: this.fmt(largeDone, 0) },
+            { k: "Median gap", v: "34 days" }
+          ]
+        })
+      ],
+
+      heroStats: [
+        { label: "Distributions executed", value: this.fmt(smallDone + largeDone, 0), note: "SmallCurve pushes and Merkle rounds" },
+        { label: "Paid out to holders", value: this.fmt(distributed, 0) + " ETH", note: "Net of pending accumulation" },
+        { label: "Holders ranked", value: "100 / 100", note: "On-chain min-heap, ≥0.1% supply" },
+        { label: "Median holder yield", value: "18.4%", note: "Annualised on balance, last 30d" }
+      ],
+
+      flowSteps: [
+        { n: "1", title: "Swap hits the pool", body: "A trade on the official Uniswap v4 ETH/DCRV pool triggers the hook on both the before and after leg.", src: "DualCurveHook.sol" },
+        { n: "2", title: "Hook skims " + (feeBps / 100).toFixed(0) + "%", body: "Buys are taxed on the ETH input, sells on the ETH output. The ETH leaves the PoolManager immediately.", src: "beforeSwap / afterSwap" },
+        { n: "3", title: "Router splits " + (smallBps / 100).toFixed(0) + "/" + ((10000 - smallBps) / 100).toFixed(0), body: "FeeRouter forwards the fee to both curves in basis points. Integer dust always falls to LargeCurve.", src: "FeeRouter.sol" },
+        { n: "4", title: "Snapshot is requested", body: "Crossing a threshold locks the balance and requests a ranking snapshot executable only after a lookback window.", src: "SnapshotManager.sol" },
+        { n: "5", title: "Anyone executes it", body: "Execution is permissionless. SmallCurve pushes ETH to 100 holders; LargeCurve opens a Merkle round for 20.", src: "executeDistribution()" }
+      ],
+
+      paramRows: [
+        { k: "Hook fee per leg", v: (feeBps / 100).toFixed(0) + "% (" + feeBps + " bps)" },
+        { k: "Fee split · Small / Large", v: (smallBps / 100).toFixed(0) + "% / " + ((10000 - smallBps) / 100).toFixed(0) + "%" },
+        { k: "SmallCurve threshold", v: smallThreshold + " ETH → top 100" },
+        { k: "LargeCurve threshold", v: largeThreshold + " ETH → top 20" },
+        { k: "Minimum balance to rank", v: "0.1% of supply (10 bps)" },
+        { k: "Minimum hold before eligible", v: "300 blocks (~1 h)" },
+        { k: "Snapshot lookback · Small / Large", v: "10 / 20 blocks" },
+        { k: "Merkle claim window", v: "30 days, then swept" },
+        { k: "Total supply", v: "1,000,000,000 DCRV" }
+      ],
+
+      feed,
+      footerCols: [
+        { head: "Protocol", links: ["Overview", "Mechanism", "Distributions", "Leaderboard"] },
+        { head: "Build", links: ["Contracts on Blockscout", "Deploy playbook", "Snapshot spec", "Audit status"] },
+        { head: "Community", links: ["Discussion", "Announcements", "Brand assets", "Risk disclosure"] }
+      ],
+
+      holders: holders.slice(0, 20).map(h => ({
+        rank: "" + h.rank, addr: short(h.addr),
+        bal: this.fmt(h.bal / 1e6, 2) + "M",
+        pct: this.fmt(h.pct, 3) + "%",
+        bar: (h.pct / 4.3 * 100).toFixed(1) + "%",
+        status: h.eligible ? "Eligible" : "Hold " + (300 - h.held) + "b",
+        tint: h.eligible ? "var(--color-accent-700)" : "color-mix(in srgb, var(--color-text) 45%, transparent)",
+        est: this.fmt(smallThreshold * 0.98 * h.pct / sumPct, 4) + " ETH",
+        rowBg: h.rank === 14 ? "var(--color-accent-100)" : "transparent"
+      })),
+
+      me: {
+        rank: "#" + me.rank, bal: this.fmt(me.bal / 1e6, 2) + "M DCRV",
+        pct: this.fmt(me.pct, 3) + "%", held: me.held + " blocks",
+        est: this.fmt(smallThreshold * 0.98 * me.pct / sumPct, 4) + " ETH",
+        usd: "$" + this.fmt(me.bal * price * ethUsd, 2),
+        claimable: "0.8140 ETH"
+      },
+
+      dashStats: [
+        { label: "Rank", value: "#14", note: "of 100 tracked holders", bg: "var(--color-accent-100)", border: "var(--color-accent-200)", tint: "var(--color-accent-900)" },
+        { label: "Balance", value: "2.14M", note: "$84.06 · 0.214% of supply", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)", tint: "var(--color-text)" },
+        { label: "Earned to date", value: "1.9432 ETH", note: "across 41 SmallCurve pushes", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)", tint: "var(--color-text)" },
+        { label: "Claimable now", value: "0.8140 ETH", note: "Merkle round 2 · 18d left", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)", tint: "var(--color-accent-700)" },
+        { label: "Reclaimable", value: "0.0000 ETH", note: "failed pushes, if any", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)", tint: "var(--color-text)" }
+      ],
+      rounds,
+      claimRoundLabel: "Round 2",
+
+      distStats: [
+        { label: "Total distributed", value: this.fmt(distributed, 0) + " ETH" },
+        { label: "SmallCurve pushes", value: this.fmt(smallDone, 0) },
+        { label: "LargeCurve rounds", value: this.fmt(largeDone, 0) },
+        { label: "Failed pushes credited", value: "0.0143 ETH" }
+      ],
+      merkleRounds: merkle.map(m => ({
+        id: m.id, status: m.status, pct: m.pct, bar: m.pct + "%",
+        badgeBg: m.status === "Open" ? "var(--color-accent-100)" : "color-mix(in srgb, var(--color-text) 7%, transparent)",
+        badgeFg: m.status === "Open" ? "var(--color-accent-800)" : "color-mix(in srgb, var(--color-text) 62%, transparent)",
+        rows: [
+          { k: "Total", v: this.fmt(m.total, 3) + " ETH" },
+          { k: "Claimed", v: this.fmt(m.claimed, 2) + " ETH" },
+          { k: "Root", v: m.root },
+          { k: "Deadline", v: m.deadline }
+        ]
+      })),
+
+      poolRows: [
+        { k: "Pair", v: "ETH / DCRV" },
+        { k: "Position range", v: "Full range" },
+        { k: "Hook flags", v: "0xCC" },
+        { k: "Router", v: "UniversalRouter" },
+        { k: "Pool fee tier", v: "Dynamic (hook)" }
+      ],
+      swapIn: s.swapIn,
+      onSwapIn: e => this.setState({ swapIn: e.target.value }),
+      setBuy: () => this.setState({ swapDir: "buy", swapIn: "1.0" }),
+      setSell: () => this.setState({ swapDir: "sell", swapIn: "250000" }),
+      buyBg: s.swapDir === "buy" ? "var(--color-accent)" : "transparent",
+      buyFg: s.swapDir === "buy" ? "var(--color-bg)" : "color-mix(in srgb, var(--color-text) 58%, transparent)",
+      sellBg: s.swapDir === "sell" ? "var(--color-accent)" : "transparent",
+      sellFg: s.swapDir === "sell" ? "var(--color-bg)" : "color-mix(in srgb, var(--color-text) 58%, transparent)",
+      payToken: s.swapDir === "buy" ? "ETH" : "DCRV",
+      getToken: s.swapDir === "buy" ? "DCRV" : "ETH",
+      payBalance: s.swapDir === "buy" ? "4.2810 ETH" : "2.14M DCRV",
+      swapOut: s.swapDir === "buy"
+        ? this.fmt(swapAmt * (1 - feeBps / 10000) / price, 0)
+        : this.fmt(swapAmt * price * (1 - feeBps / 10000), 5),
+      swapCta: s.connected ? (s.swapDir === "buy" ? "Swap ETH for DCRV" : "Swap DCRV for ETH") : "Connect wallet to swap",
+      swapRows: [
+        { k: "ETH leg", v: this.fmt(ethLeg, 5) + " ETH" },
+        { k: "Hook fee (" + (feeBps / 100).toFixed(0) + "%)", v: "− " + this.fmt(fee, 5) + " ETH" },
+        { k: "→ SmallCurve", v: this.fmt(smallShare, 5) + " ETH" },
+        { k: "→ LargeCurve", v: this.fmt(fee - smallShare, 5) + " ETH" },
+        { k: "Slippage tolerance", v: "0.5%" }
+      ],
+      routeCells: [
+        { label: "Hook fee taken", value: this.fmt(fee, 5) + " ETH", note: "DualCurveHook → FeeRouter, same tx", bar: "100%" },
+        { label: "SmallCurve share", value: this.fmt(smallShare, 5) + " ETH", note: (smallBps / 100).toFixed(0) + "% · pays top 100 at " + smallThreshold + " ETH", bar: (smallBps / 100).toFixed(0) + "%" },
+        { label: "LargeCurve share", value: this.fmt(fee - smallShare, 5) + " ETH", note: ((10000 - smallBps) / 100).toFixed(0) + "% · Merkle round at " + largeThreshold + " ETH", bar: ((10000 - smallBps) / 100).toFixed(0) + "%" },
+        { label: "Kept by the team", value: "0.00000 ETH", note: "No treasury address exists in the router", bar: "0%" }
+      ],
+
+      claimChecks: [
+        { label: "In the snapshot", note: "you ranked #14 when round 2 was executed", fill: "var(--color-accent)" },
+        { label: "Hold time met", note: "held past the 300-block minimum", fill: "var(--color-accent)" },
+        { label: "Not yet claimed", note: "claimed[2][you] is still false", fill: "var(--color-accent)" },
+        { label: "Round still open", note: "18 days before the sweep to SmallCurve", fill: "transparent" }
+      ],
+      claimRows: [
+        { k: "Proof depth", v: "5 nodes", tint: "var(--color-text)" },
+        { k: "Verification", v: "Valid", tint: "var(--color-accent-700)" },
+        { k: "Gas estimate", v: "~68,000", tint: "var(--color-text)" }
+      ],
+      claimCta: s.connected ? "Claim 0.8140 ETH" : "Connect wallet to claim",
+
+      archCols: [
+        { stage: "Source", boxes: [
+          { name: "Uniswap v4 pool", body: "ETH / DCRV, full range. The only pool the hook is attached to.", owner: "External · PoolManager", tint: "color-mix(in srgb, var(--color-text) 50%, transparent)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" },
+          { name: "DualCurveToken", body: "1B fixed supply ERC-20. Every _update pings the ranking with both new balances.", owner: "Owner renounced", tint: "var(--color-accent-700)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" }
+        ] },
+        { stage: "Capture", boxes: [
+          { name: "DualCurveHook", body: "beforeSwap skims the ETH input on buys, afterSwap the ETH output on sells. Forwards in the same tx.", owner: "Owner renounced", tint: "var(--color-accent-700)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" },
+          { name: "FeeRouter", body: "Splits by basis points and deposits into both curves. Integer dust falls to LargeCurve.", owner: "Owner renounced", tint: "var(--color-accent-700)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" }
+        ] },
+        { stage: "Consensus on who", boxes: [
+          { name: "HolderRanking", body: "Bounded 100-slot min-heap keyed on balance. O(log n) insert, O(1) threshold check.", owner: "No owner by design", tint: "var(--color-accent-700)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" },
+          { name: "SnapshotManager ×2", body: "Request now, execute after the lookback. A snapshot can never be created and used in one tx.", owner: "Owner renounced", tint: "var(--color-accent-700)", bg: "var(--color-surface)", border: "color-mix(in srgb, var(--color-text) 12%, transparent)" }
+        ] },
+        { stage: "Payout", boxes: [
+          { name: "SmallCurveDistributor", body: "At " + smallThreshold + " ETH: pushes to 100 holders with a 30k gas cap. Failed pushes become reclaimable.", owner: "Owner kept · rescue valve", tint: "var(--color-accent-900)", bg: "var(--color-accent-100)", border: "var(--color-accent-200)" },
+          { name: "LargeCurveAccumulator", body: "At " + largeThreshold + " ETH: builds a Merkle root on-chain, opens a 30-day round, sweeps the remainder.", owner: "Owner kept · rescue valve", tint: "var(--color-accent-900)", bg: "var(--color-accent-100)", border: "var(--color-accent-200)" }
+        ] }
+      ],
+      mechNotes: [
+        { kicker: "Anti-frontrun", title: "You cannot buy your way into a snapshot.", body: "Crossing a threshold only requests a snapshot. Execution is blocked until the lookback window elapses (10 blocks for SmallCurve, 20 for LargeCurve), and any attempt to reshuffle the ranking inside that window is public, so an honest executor can settle first." },
+        { kicker: "Anti-sybil", title: "Two gates, both on-chain.", body: "A wallet must hold at least 0.1% of supply to enter the heap at all, and must have held for 300 blocks before it becomes eligible. Splitting a bag across wallets loses the balance gate; buying just before a payout loses the time gate." },
+        { kicker: "Push versus pull", title: "Small pays you; large waits for you.", body: "SmallCurve pushes ETH directly with a 30,000-gas cap, so a hostile receiver cannot grief the loop: a failed transfer is credited to a reclaimable balance instead. LargeCurve never pushes: it publishes a root and lets each holder pull with a proof." },
+        { kicker: "Nothing stranded", title: "Every wei has a destination.", body: "Integer-division dust returns to the accumulator. Unclaimed LargeCurve ETH is swept back into SmallCurve after 30 days. The contract balance always equals accumulated plus locked plus reclaimable, an invariant covered by the fuzz suite." }
+      ],
+
+      docNav: [
+        ["01", "Abstract"], ["02", "Architecture"], ["03", "Fee capture"], ["04", "Routing"],
+        ["05", "Holder ranking"], ["06", "Snapshots"], ["07", "SmallCurve"], ["08", "LargeCurve"],
+        ["09", "Parameters & addresses"], ["10", "Security & risk"]
+      ].map(([n, label]) => ({
+        n, label,
+        go: () => {
+          const el = document.getElementById("doc-" + n);
+          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 130, behavior: "smooth" });
+        }
+      })),
+      chainRows: [
+        { k: "Chain", main: "Robinhood Chain", test: "RH Chain testnet" },
+        { k: "Chain ID", main: "4663", test: "46630" },
+        { k: "Settlement", main: "Arbitrum Orbit → Ethereum", test: "Orbit testnet" },
+        { k: "Gas token", main: "ETH (native)", test: "ETH" },
+        { k: "Explorer", main: "Blockscout", test: "Blockscout" },
+        { k: "Total supply", main: "1,000,000,000 DCRV", test: "same" }
+      ],
+      archDiagram: (() => {
+        const L = 21, C = 34, R = 47;
+        const put = pairs => {
+          let s2 = "";
+          for (const [col, txt] of pairs) {
+            if (col > s2.length) s2 += " ".repeat(col - s2.length);
+            s2 += txt;
+          }
+          return s2;
+        };
+        const bar = (l, mid, r) => " ".repeat(l) + "+" + "-".repeat(mid - l - 1) + "+" + "-".repeat(r - mid - 1) + "+";
+        const center = (col, txt) => [Math.max(0, col - Math.floor(txt.length / 2)), txt];
+        const smLbl = (smallBps / 100).toFixed(0) + "%";
+        const lgLbl = ((10000 - smallBps) / 100).toFixed(0) + "%";
+        return [
+          put([[4, "Trader"]]),
+          put([[5, "|  swap (exactIn, ETH leg)"]]),
+          put([[5, "v"]]),
+          put([[2, "Uniswap v4 PoolManager --> DualCurveHook   (0xCC flags)"]]),
+          put([[C, "|  " + (feeBps / 100).toFixed(0) + "% of the ETH leg"]]),
+          put([[C, "v"]]),
+          put([center(C, "FeeRouter")]),
+          bar(L, C, R),
+          put([[L - 2 - smLbl.length, smLbl], [L, "|"], [R, "|"], [R + 2, lgLbl + " (+ dust)"]]),
+          put([[L, "v"], [R, "v"]]),
+          put([center(L, "SmallCurveDistributor"), center(R, "LargeCurveAccumulator")]),
+          put([[L, "|  at " + smallThreshold + " ETH"], [R, "|  at " + largeThreshold + " ETH"]]),
+          put([[L, "v"], [R, "v"]]),
+          put([center(L, "SnapshotManager(S)"), center(R, "SnapshotManager(L)")]),
+          bar(L, C, R),
+          put([[C, "v  read-only"]]),
+          put([center(C, "HolderRanking"), [C + 9, "  <-- DualCurveToken._update()"]]),
+          "",
+          put([center(L, "push ETH -> top 100"), center(R, "Merkle root -> top 20")]),
+          put([[R, "|  unclaimed after 30 days"]]),
+          put([[R, "+--> SmallCurve.receiveSurplus()"]])
+        ].join("\n");
+      })(),
+      moduleCards: [
+        { name: "DualCurveToken", body: "Fixed 1B ERC-20. Every _update forwards both parties' post-transfer balances to the ranking. setHolderRanking is one-shot and already spent." },
+        { name: "DualCurveHook", body: "IHooks implementation with beforeSwap/afterSwap and both return-delta permissions. Holds ETH for the duration of one call and never longer." },
+        { name: "FeeRouter", body: "Stateless splitter. Two configurable destinations, one bps ratio, no withdrawal function, no balance between transactions." },
+        { name: "HolderRanking", body: "Solady MinHeapLib over 100 packed slots, plus firstBlockHeld per address for the hold-time gate. Callable only by the token." },
+        { name: "SnapshotManager ×2", body: "Two instances, one per curve, differing only in lookback. Requests are authorised to a single caller; execution is open to anyone." },
+        { name: "SmallCurveDistributor", body: "Accumulates " + (smallBps / 100).toFixed(0) + "% of fees, pushes at the ceiling with a gas cap, and credits failures to a per-address reclaimable balance." },
+        { name: "LargeCurveAccumulator", body: "Accumulates " + ((10000 - smallBps) / 100).toFixed(0) + "%, builds Merkle rounds on-chain, verifies pull claims, and sweeps expired rounds back into SmallCurve." }
+      ],
+      legCards: [
+        { leg: "Buy · ETH → DCRV", fn: "beforeSwap", body: "The fee is skimmed from the ETH input before the swap consumes it. The hook returns a positive deltaSpecified, takes the ETH out of the PoolManager's accounting, and the trade executes against the reduced input, so the buyer receives proportionally less DCRV.", formula: "fee = amountIn × " + feeBps + " / 10000" },
+        { leg: "Sell · DCRV → ETH", fn: "afterSwap", body: "The fee is skimmed from the ETH output once the swap has settled. The hook reads the unspecified currency's delta, takes its cut inside the unlock context, and returns it as an int128 so the seller's credit is reduced by exactly that amount.", formula: "fee = amountOut × " + feeBps + " / 10000" }
+      ],
+      routeRules: [
+        { k: "Both destinations set", v: "smallShare = amount × " + smallBps + " / 10000; largeShare = amount − smallShare, so the integer remainder always lands on LargeCurve and never disturbs SmallCurve's own dust accounting." },
+        { k: "Only one set", v: "The full amount goes to whichever destination is non-zero. This is a deployment-ordering safeguard, not an operating mode." },
+        { k: "Neither set", v: "Reverts with NoDistributorSet. A fee can never be silently absorbed by the router." },
+        { k: "Zero amount", v: "Reverts with ZeroAmount, so an empty routeFees() call cannot be used to spam events." },
+        { k: "Deposit failure", v: "If either deposit() call fails the whole route reverts with DepositFailed, and therefore so does the swap. Partial routing is impossible." }
+      ],
+      rankRules: [
+        { k: "Admission floor", v: "A wallet must hold at least 10 bps (0.1% of total supply, 1,000,000 DCRV) to occupy a slot. Falling below evicts it and emits HolderLeftRanking." },
+        { k: "Hold-time gate", v: "firstBlockHeld is stamped on entry. Until block.number − firstBlockHeld ≥ 300 the address is ranked but not eligible, so it is filtered out of every snapshot." },
+        { k: "Eviction", v: "A full heap admits a new holder only if it outranks the root, the smallest balance in the set, which is then popped and marked out." },
+        { k: "Update cost", v: "MinHeapLib has no change-key, so an existing holder's balance change snapshots the array, clears it and rebuilds: about 300 sift operations at n = 100." }
+      ],
+      snapSteps: [
+        { n: "Step 1", title: "Request", body: "The distributor calls requestSnapshot(n, lookback). The manager stores requestedAt, executeAfter = block.number + lookback, and the top-N size." },
+        { n: "Step 2", title: "Wait", body: "10 blocks for SmallCurve, 20 for LargeCurve. On this chain block.number is the L1 block, so these are roughly 2 and 4 minutes of wall-clock time." },
+        { n: "Step 3", title: "Execute", body: "Anyone calls executeSnapshot. The manager reads the heap, intersects it with the eligible set, and freezes the result under a new snapshot id." }
+      ],
+      smallRules: [
+        { k: "Gas-capped push", v: "Each transfer is forwarded with 30,000 gas. A receiver that reverts or burns gas cannot stall the loop for the other 99 holders." },
+        { k: "Reclaimable fallback", v: "A failed push credits reclaimable[holder] instead of reverting; the holder pulls it later with claimReclaimable(). Nothing is lost." },
+        { k: "Dust returns", v: "Integer-division remainder is added back to accumulated, so it counts toward the next ceiling rather than being stranded." },
+        { k: "Empty snapshot", v: "If no holder is eligible, the locked balance returns to accumulated and DistributionAborted is emitted. The round simply retries later." }
+      ],
+      merkleCards: [
+        { k: "Leaf", code: "keccak256(abi.encodePacked(holder, share))", note: "52 packed bytes, not 64, so the address/uint256 pair cannot be re-parsed as two words, so no second preimage exists." },
+        { k: "Internal node", code: "Hashes.commutativeKeccak256(l, r)", note: "Sorted-pair hashing at every level, so proofs verify with the standard OpenZeppelin verifier. The layer is padded to the next power of two with zero words." }
+      ],
+      largeRules: [
+        { k: "Claim window", v: "30 days from round creation. claim() checks the round is not swept, the deadline has not passed, and the caller has not already claimed." },
+        { k: "Effects before transfer", v: "The claimed flag, the round total and the locked total are all written before the ETH is sent, so a re-entrant receiver gains nothing." },
+        { k: "Permissionless sweep", v: "After the deadline anyone may call sweepExpired(roundId). Unclaimed ETH is forwarded to SmallCurve.receiveSurplus() and paid to the top 100 instead." },
+        { k: "Zero-share filter", v: "Holders whose pro-rata share truncates to zero are excluded from the tree; if that leaves no leaves at all, the round aborts and the ETH re-accumulates." }
+      ],
+      ownerMap: [
+        { k: "Renounced · 5 contracts", v: "DualCurveToken, DualCurveHook, FeeRouter and both SnapshotManagers report owner 0x0. Fee rate, split ratio, thresholds and lookbacks are frozen." },
+        { k: "Owner retained · 2 contracts", v: "Both distributors keep an owner solely for rescueAccumulated and cancelPendingRequest. No other privileged function exists on them." },
+        { k: "The rescue gate", v: "rescueAccumulated reverts unless block.timestamp ≥ lastDepositTime + 3 days. Every deposit, that is every taxed swap, resets the timer." },
+        { k: "What rescue cannot touch", v: "Only the accumulated balance is reachable. Reclaimable balances owed to individuals and ETH locked in an open Merkle round are excluded by construction." }
+      ],
+      contracts: [
+        { name: "DualCurveToken", addr: "0x0000000000000000000000000000000000000000", owner: "Renounced", tint: "var(--color-accent-700)" },
+        { name: "DualCurveHook", addr: "0x0000000000000000000000000000000000000000", owner: "Renounced", tint: "var(--color-accent-700)" },
+        { name: "FeeRouter", addr: "0x0000000000000000000000000000000000000000", owner: "Renounced", tint: "var(--color-accent-700)" },
+        { name: "HolderRanking", addr: "0x0000000000000000000000000000000000000000", owner: "No owner", tint: "var(--color-accent-700)" },
+        { name: "SnapshotManager · small", addr: "0x0000000000000000000000000000000000000000", owner: "Renounced", tint: "var(--color-accent-700)" },
+        { name: "SnapshotManager · large", addr: "0x0000000000000000000000000000000000000000", owner: "Renounced", tint: "var(--color-accent-700)" },
+        { name: "SmallCurveDistributor", addr: "0x0000000000000000000000000000000000000000", owner: "Owner kept", tint: "var(--color-text)" },
+        { name: "LargeCurveAccumulator", addr: "0x0000000000000000000000000000000000000000", owner: "Owner kept", tint: "var(--color-text)" },
+        { name: "PoolManager · v4", addr: "0x8366a39cc670b4001a1121b8f6a443a643e40951", owner: "Infra", tint: "color-mix(in srgb, var(--color-text) 48%, transparent)" },
+        { name: "PositionManager · v4", addr: "0x58daec3116aae6d93017baaea7749052e8a04fa7", owner: "Infra", tint: "color-mix(in srgb, var(--color-text) 48%, transparent)" },
+        { name: "UniversalRouter", addr: "0x8876789976decbfcbbbe364623c63652db8c0904", owner: "Infra", tint: "color-mix(in srgb, var(--color-text) 48%, transparent)" },
+        { name: "Permit2", addr: "0x000000000022d473030f116ddee9f6b43ac78ba3", owner: "Infra", tint: "color-mix(in srgb, var(--color-text) 48%, transparent)" }
+      ],
+      riskCards: [
+        { kicker: "Unaudited", title: "No third-party audit exists.", body: "The suite includes unit tests and stateful invariant fuzzing on the ranking, the distributor and the accumulator, but no external firm has reviewed this code. Treat any position as capital you can lose entirely." },
+        { kicker: "The retained key", title: "Two contracts still have an owner.", body: "Both distributors keep rescueAccumulated, reachable only after three full days with zero deposits, and any swap on the official pool resets that timer. It can never touch reclaimable balances or ETH locked in an open round." },
+        { kicker: "Chain assumption", title: "block.number is the L1 block here.", body: "On Robinhood Chain the NUMBER opcode returns the Ethereum L1 block, measured at 25,900,749 while the L2 head was 53,883,681, so Solidity sees a new block roughly every 12 seconds, not every 100 ms. Every block-count parameter was retuned to preserve real-world durations: the ranking's hold gate to 300 blocks and the large lookback to 20. The three-day rescue gate is timestamp-based and does not drift." },
+        { kicker: "Test coverage", title: "Unit tests plus stateful fuzzing.", body: "The suite covers each contract in isolation and runs invariant campaigns against the ranking heap, the push distributor and the Merkle accumulator, asserting the balance identities quoted in sections 07 and 08 hold under arbitrary sequences of deposits, transfers, claims and sweeps. Fuzzing narrows the space of bugs; it does not replace an audit." }
+      ]
+    };
+  }
+}
+
+</script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,17,15,.88);color:#fff;padding:7px 11px;border-radius:6px;pointer-events:none">Archived copy of the original interface. Wallet connection and live data are disabled.</div></body>
+</html>
